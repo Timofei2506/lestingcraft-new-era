@@ -172,18 +172,18 @@ namespace LestingCraft.Runtime
             var inventory = game.Session.Inventory;
             inventory.Add(4, 8); inventory.Add(121, 8); inventory.Add(1, 16);
             if (!game.Session.FillRecipe(0, 2)) { Fail("Could not fill logs->planks recipe"); yield break; }
-            int planksCrafted = game.Session.TakeCraft(2, false);
+            int planksCrafted = game.Session.TakeCraft(2, true);
             if (planksCrafted <= 0 || inventory.Count(120) < 4) { Fail("2x2 crafting did not produce planks: crafted=" + planksCrafted); yield break; }
             int benchIndex = Array.FindIndex(CraftingTable.All, r => r.Output == 16);
             if (benchIndex < 0 || !game.Session.FillRecipe(benchIndex, 2)) { Fail("Could not fill workbench recipe"); yield break; }
-            if (game.Session.TakeCraft(2, false) <= 0 || inventory.Count(16) < 1) { Fail("Workbench was not crafted"); yield break; }
+            if (game.Session.TakeCraft(2, true) <= 0 || inventory.Count(16) < 1) { Fail("Workbench was not crafted"); yield break; }
             Debug.Log("[Smoke] CRAFTING: 2x2 planks and workbench through the real recipe/grid path");
             var benchCell = Vector3Int.FloorToInt(player.transform.position + Vector3.forward * 2 + Vector3.up);
             game.Session.World.Edit(benchCell.x, benchCell.y, benchCell.z, 16);
             int pickIndex = Array.FindIndex(CraftingTable.All, r => r.Output == 101);
             if (pickIndex < 0 || !game.Session.FillRecipe(pickIndex, 3)) { Fail("Could not fill 3x3 stone pickaxe recipe"); yield break; }
             yield return null; yield return new WaitForEndOfFrame();
-            if (game.Session.TakeCraft(3, false) <= 0 || inventory.Count(101) < 1) { Fail("3x3 workbench result was not crafted"); yield break; }
+            if (game.Session.TakeCraft(3, true) <= 0 || inventory.Count(101) < 1) { Fail("3x3 workbench result was not crafted"); yield break; }
             wireFurnace(game, benchCell);
             // WARP renders at ~2 FPS: Unity caps deltaTime, so 20 wall seconds may contain
             // fewer than eight simulation seconds. Observe the REAL session update, never Step() it here.
