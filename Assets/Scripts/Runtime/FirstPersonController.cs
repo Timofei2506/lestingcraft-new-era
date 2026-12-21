@@ -127,8 +127,7 @@ namespace LestingCraft.Runtime
             Vector2 rawMove=keyboard!=null?new Vector2((keyboard.dKey.isPressed?1f:0f)-(keyboard.aKey.isPressed?1f:0f),(keyboard.wKey.isPressed?1f:0f)-(keyboard.sKey.isPressed?1f:0f)):Vector2.zero;
             if(rawMove.sqrMagnitude>1f)rawMove.Normalize();
 
-            // No story lock, chat, dream, shuttle or station interaction in the single-world
-            // build: the controller only gates on the active flag and world readiness.
+            // Single-world gate: inert in menus and while paused; active only in a ready world.
             if(!Active||!World.Ready){Sprinting=false;HasTarget=false;if(Game.Session)Game.Session.ResetMining();return;}
 
 
@@ -164,7 +163,7 @@ namespace LestingCraft.Runtime
                 flyVelocity=Vector3.MoveTowards(flyVelocity,wishHoriz,Time.deltaTime*64f);
                 float vy=(flyUp?vertSpeed:0f)-(flyDown?vertSpeed:0f);
                 Vector3 flyTarget=transform.position+flyVelocity*Time.deltaTime;
-                if(!World.Loaded(flyTarget)||!World.Contains(Mathf.FloorToInt(flyTarget.x),1,Mathf.FloorToInt(flyTarget.z))))
+                if(!World.Loaded(flyTarget)||!World.Contains(Mathf.FloorToInt(flyTarget.x),1,Mathf.FloorToInt(flyTarget.z)))
                     flyVelocity=Vector3.zero;
                 controller.Move((flyVelocity+Vector3.up*vy+impulse)*Time.deltaTime);
                 impulse=Vector3.MoveTowards(impulse,Vector3.zero,Time.deltaTime*15f);
@@ -246,7 +245,7 @@ namespace LestingCraft.Runtime
             }
             Vector3 velocity=(transform.right*move.x+transform.forward*move.y)*speed;
             Vector3 movementTarget=transform.position+velocity*Time.deltaTime;
-            if(!World.Loaded(movementTarget)||!World.Contains(Mathf.FloorToInt(movementTarget.x),1,Mathf.FloorToInt(movementTarget.z))))velocity=Vector3.zero;
+            if(!World.Loaded(movementTarget)||!World.Contains(Mathf.FloorToInt(movementTarget.x),1,Mathf.FloorToInt(movementTarget.z)))velocity=Vector3.zero;
             if(Crouching&&controller.isGrounded&&!swimming&&velocity.sqrMagnitude>1e-5f)
             {
                 Vector3 clampedStep=ClampLedgeStep(transform.position,velocity*Time.deltaTime,0.24f,World.GetBlock);
@@ -331,8 +330,8 @@ namespace LestingCraft.Runtime
                 Game.Session.ResetMining();
                 if(!shiftHeld&&HasTarget)
                 {
-                    int station=World.GetBlock(target.Cell.x,target.Cell.y,target.Cell.z);
-                    if(station==BlockRegistry.BedBlockId){Game.UseBed(target.Cell);return;}
+                    int targetBlock=World.GetBlock(target.Cell.x,target.Cell.y,target.Cell.z);
+                    if(targetBlock==BlockRegistry.BedBlockId){Game.UseBed(target.Cell);return;}
                 }
                 if(Selected==0){Game.Session.UseActive();return;}
                 if(!HasTarget||target.Normal==Vector3Int.zero)return;
