@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace LestingCraft.Presentation
 {
-    /// <summary>Pure, cyclic lighting sample with physically distinct atmospheres & skies across all 13 realms.</summary>
+    /// <summary>Pure, cyclic lighting sample for the single natural world: sun/moon cycle and horizon/zenith/water tints derived from clock, clouds and precipitation.</summary>
     public readonly struct AtmosphereLighting
     {
         public readonly Vector3 SunDirection, MoonDirection;
@@ -78,12 +78,12 @@ namespace LestingCraft.Presentation
             Shader.SetGlobalColor("_EnvironmentShallowWater", ShallowWater);
             Shader.SetGlobalColor("_EnvironmentDeepWater", DeepWater);
             Shader.SetGlobalFloat("_EnvironmentWaterReflection", WaterReflection);
-            // Point light the sky effect at the realm's own horizon colour: lightning, aurora and
-            // void seams all pick up the atmosphere instead of staying a fixed tint.
+            // Point light the sky effect at the world's own horizon colour so the
+            // atmosphere picks up the same tint instead of staying a fixed colour.
             var skyTint = Horizon * .55f + AmbientEquator * .45f;
             Shader.SetGlobalColor("_LCSkyTint", skyTint);
-            // Realms whose sky carries a lightning effect get the flash flag for shaders that want
-            // to react to a strike (water highlights, boss telegraphs); everything else gets 0.
+            // The single earth world has no lightning realms, so the strike flash stays 0;
+            // the packet remains declared for shaders that consume _LCStormFlash.
             Shader.SetGlobalFloat("_LCStormFlash", 0f);
         }
 
