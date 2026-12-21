@@ -31,7 +31,7 @@ namespace LestingCraft.Runtime
         string endpoint = "", code = "", playerName = "Player", seedText = "2506", status = "", selfId = "", lastError = "";
         int selectedMode; SessionSave resumeSave;
         bool paused = true, busy, online, leaving, saveAcknowledged;
-        VoxelWorld world; FirstPersonController player; RoomClient client;
+        VoxelWorld world; FirstPersonController player; RoomClient client; GameHud hud;
         long revision; float lastPosition, previousYaw, lastHeartbeat; Vector3 previousPosition; bool sentPosition; int previousEquipment;
         Material avatarMaterial;
         NetPacket pendingWelcome;
@@ -208,6 +208,10 @@ namespace LestingCraft.Runtime
             Session.Initialize(this, world, player, selectedMode, savedPlayer, resumeSave, clock);
             resumeSave = null;
             obj.AddComponent<LocalPlayerAppearance>().Initialize(this);
+            if (hud) Destroy(hud.gameObject);
+            var hudObject = new GameObject("GameHud");
+            hud = hudObject.AddComponent<GameHud>();
+            hud.Attach(this, Session);
 
             if (Session.Vitals.dead || Session.Data.campaign.runEnded)
             {
@@ -315,8 +319,13 @@ namespace LestingCraft.Runtime
             if (player) player.Active = locked;
         }
 
+        public bool InventoryOpen=>hud&&hud.Open;
+
+        internal void OnHudInventoryChanged(bool open){ if(InWorld&&!paused) SetCursor(!open); }
+
         public void TogglePause()
         {
+            if (InventoryOpen) { hud.SetOpen(false); return; }
             if (!world || Session && (Session.Vitals.dead || Session.Data.campaign.runEnded)) return;
             paused = !paused; SetCursor(!paused);
         }
