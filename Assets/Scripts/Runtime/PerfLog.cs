@@ -63,7 +63,7 @@ namespace LestingCraft.Runtime
             foreach (MeshCollider c in FindObjectsByType<MeshCollider>(FindObjectsSortMode.None)) { if (c) colliders++; }
             meshes = Resources.FindObjectsOfTypeAll<Mesh>().Length;
             int animals = game && game.Session && game.Session.Animals ? game.Session.Animals.Animals.Count : 0;
-            int dimension = world ? (int)world.Dimension : -1;
+            const int dimension = 0;
             int viewDistance = VisualSettings.Current != null ? VisualSettings.Current.ViewDistance : 0;
 
             line.Clear();

@@ -24,16 +24,6 @@ namespace LestingCraft.Gameplay
             body.Recover(seconds,hunger>75&&thirst>55&&temperature>35&&temperature<38.5f);
             if(body.trauma<=0&&hunger>75&&thirst>55&&temperature>35&&temperature<38.5f)health=Mathf.Min(100,health+seconds*.2f);
         }
-        /// <summary>Suit life-support off-world: sealed suits run on a finite tank,
-        /// pressurized habitats refill it, bare vacuum drains fast and suffocates.</summary>
-        public void StepSuit(float seconds,GameMode mode,bool sealedSuit,bool pressurized)
-        {
-            if(mode==GameMode.Creative){air=100;return;}if(dead||seconds<=0)return;seconds=Mathf.Min(seconds,2);
-            if(pressurized)air=Mathf.Min(100,air+seconds*12f);
-            else if(sealedSuit)air=Mathf.Max(0,air-seconds*.30f);
-            else air=Mathf.Max(0,air-seconds*8f);
-            if(air<=0)Damage(seconds*(sealedSuit?2.5f:5f),mode);
-        }
         public void StepWater(float seconds,GameMode mode,bool underwater,bool immersed)
         {
             if(mode==GameMode.Creative){air=100;return;}if(dead||seconds<=0)return;
@@ -52,18 +42,14 @@ namespace LestingCraft.Gameplay
     {
         public readonly WeatherKind Kind;public readonly float Precipitation,Air,Clouds,Wind;
         public WeatherSample(WeatherKind kind,float rain,float air,float clouds,float wind){Kind=kind;Precipitation=rain;Air=air;Clouds=clouds;Wind=wind;}
-        public static WeatherSample At(int seed,int realm,double clock)
+        public static WeatherSample At(int seed,double clock)
         {
-            if(realm==1)return new WeatherSample(WeatherKind.Clear,0,-110,0,0);
-            if(realm==2)return new WeatherSample(WeatherKind.Clear,0,-55,.08f,.22f);
-            if(realm==3)return new WeatherSample(WeatherKind.Cloudy,0,460,.90f,.16f);
-            if(realm==4)return new WeatherSample(WeatherKind.Clear,0,-85,0,0);
             double cycle=clock/1200.0;float hour=(float)(cycle-Math.Floor(cycle))*24;
-            uint h=unchecked((uint)(seed^((int)(clock/180)*1597334677)^realm*381201));h^=h>>16;h*=2246822519u;h^=h>>13;
+            uint h=unchecked((uint)(seed^((int)(clock/180)*1597334677)^381201));h^=h>>16;h*=2246822519u;h^=h>>13;
             float chance=(h&65535)/65535f;float baseline=18;
-            if(realm==0&&((int)cycle%8)>=5)baseline-=13;
+            if(((int)cycle%8)>=5)baseline-=13;
             float air=baseline+Mathf.Sin((hour-6)*Mathf.PI/12)*7;
-            if(clock<540&&realm==0)return new WeatherSample(WeatherKind.Clear,0,air,.22f,.14f);
+            if(clock<540)return new WeatherSample(WeatherKind.Clear,0,air,.22f,.14f);
             if(chance<.64f)return new WeatherSample(WeatherKind.Clear,0,air,.22f,.15f);
             if(chance<.84f)return new WeatherSample(WeatherKind.Cloudy,0,air,.42f,.28f);
             bool snow=air<2;bool storm=chance>.95f;
@@ -72,21 +58,16 @@ namespace LestingCraft.Gameplay
     }
     [Serializable] public sealed class PlayerSave
     {
-        public int claimedStoryRewards;public string[] claimedAnimalLoot=Array.Empty<string>();public Inventory inventory=new Inventory();public SurvivalState survival=new SurvivalState();public bool equippedCoat;public int milestones;public ItemStack[] graveExtras=Array.Empty<ItemStack>();public ItemStack[] grave=Array.Empty<ItemStack>();public float graveX,graveY,graveZ;
-        public bool hasBedRespawn;public int bedX,bedY,bedZ;public int dreamsExperienced;
-        public int dreamVisits{get=>dreamsExperienced;set=>dreamsExperienced=value;}
-        public void Normalize(){if(claimedAnimalLoot==null)claimedAnimalLoot=Array.Empty<string>();if(claimedAnimalLoot.Length>256)Array.Resize(ref claimedAnimalLoot,256);if(graveExtras==null)graveExtras=Array.Empty<ItemStack>();if(graveExtras.Length!=0&&graveExtras.Length!=13&&graveExtras.Length!=21&&graveExtras.Length!=22)graveExtras=Array.Empty<ItemStack>();for(int i=0;i<graveExtras.Length;i++)graveExtras[i]=Inventory.Clean(graveExtras[i]);if(grave==null)grave=Array.Empty<ItemStack>();if(grave.Length>0){var graveInventory=new Inventory{slots=grave};graveInventory.Normalize();grave=graveInventory.slots;}if(inventory==null)inventory=new Inventory();inventory.Normalize();if(equippedCoat&&inventory.equipment[1].count==0){int coat=Array.FindIndex(inventory.slots,s=>s.item==104&&s.count>0);if(coat>=0)Equipment.Equip(inventory,coat);}equippedCoat=false;if(survival==null)survival=new SurvivalState();survival.Normalize();}
+        public string[] claimedAnimalLoot=Array.Empty<string>();public Inventory inventory=new Inventory();public SurvivalState survival=new SurvivalState();public bool equippedCoat;public int milestones;public ItemStack[] graveExtras=Array.Empty<ItemStack>();public ItemStack[] grave=Array.Empty<ItemStack>();public float graveX,graveY,graveZ;
+        public bool hasBedRespawn;public int bedX,bedY,bedZ;                public void Normalize(){if(claimedAnimalLoot==null)claimedAnimalLoot=Array.Empty<string>();if(claimedAnimalLoot.Length>256)Array.Resize(ref claimedAnimalLoot,256);if(graveExtras==null)graveExtras=Array.Empty<ItemStack>();if(graveExtras.Length!=0&&graveExtras.Length!=13&&graveExtras.Length!=21&&graveExtras.Length!=22)graveExtras=Array.Empty<ItemStack>();for(int i=0;i<graveExtras.Length;i++)graveExtras[i]=Inventory.Clean(graveExtras[i]);if(grave==null)grave=Array.Empty<ItemStack>();if(grave.Length>0){var graveInventory=new Inventory{slots=grave};graveInventory.Normalize();grave=graveInventory.slots;}if(inventory==null)inventory=new Inventory();inventory.Normalize();if(equippedCoat&&inventory.equipment[1].count==0){int coat=Array.FindIndex(inventory.slots,s=>s.item==104&&s.count>0);if(coat>=0)Equipment.Equip(inventory,coat);}equippedCoat=false;if(survival==null)survival=new SurvivalState();survival.Normalize();}
     }
     [Serializable] public sealed class SessionSave
     {
         public LivingSave living=new LivingSave();
-        public int schema=3,contentVersion=12,seed,mode;public LestingCraft.Story.StoryState story;public WildlifeSave wildlife=new WildlifeSave();public double clock=420;public CampaignProgress campaign=new CampaignProgress();public PlayerSave player=new PlayerSave();
-        public bool launchPlaced;public int launchX,launchZ;
-        public int activeDimension,defeatedPlanetBossMask;public bool dockedAtStation;
-        public int activeGalaxy,activeSystem;
+        public int schema=3,contentVersion=8,seed,mode;public WildlifeSave wildlife=new WildlifeSave();public double clock=420;public CampaignProgress campaign=new CampaignProgress();public PlayerSave player=new PlayerSave();
         public SavedBlock[] blocks=Array.Empty<SavedBlock>();
     }
-    [Serializable] public sealed class SavedBlock {public int realm,x,y,z,block;}
+    [Serializable] public sealed class SavedBlock {public int x,y,z,block;}
     public static class LocalSave
     {
         const string Key="LC.Session.V3",LegacyKey="LC.Session.V2";
@@ -99,16 +80,13 @@ namespace LestingCraft.Gameplay
                 if(data==null||(data.schema!=2&&data.schema!=3)||!GameRules.IsValid(data.mode))return null;
                 if(data.schema==3&&!raw.Contains("\"contentVersion\""))return null;
                 if(data.schema==2){data.contentVersion=1;data.schema=3;}
-                if(data.contentVersion<1||data.contentVersion>12)return null;
+                if(data.contentVersion<1||data.contentVersion>8)return null;
                 if(data.player==null)return null;
-                if(data.launchPlaced&&(data.launchX < -320||data.launchX > 320||data.launchZ < -260||data.launchZ > 320))return null;
-                data.activeDimension=Mathf.Clamp(data.activeDimension,0,14);
                 data.player.Normalize();
                 if(data.campaign==null)data.campaign=new CampaignProgress();
                 if(data.blocks==null)data.blocks=Array.Empty<SavedBlock>();
                 if(data.blocks.Length>8192)return null;
-                int maxBlock=data.contentVersion>=9?89:data.contentVersion>=8?69:data.contentVersion>=7?53:data.contentVersion>=5?48:46;
-                foreach(var b in data.blocks)if(b==null||b.realm<0||b.realm>14||b.y<=0||b.y>=256||Math.Abs((long)b.x)>=32000||Math.Abs((long)b.z)>=32000||b.block<0||b.block>maxBlock||b.block==9)return null;
+                foreach(var b in data.blocks)if(b==null||b.y<=0||b.y>=256||Math.Abs((long)b.x)>=32000||Math.Abs((long)b.z)>=32000||b.block<0||b.block>ExpandedContent.MaxBlock||b.block==9)return null;
                 return data;
             }catch{return null;}
         }

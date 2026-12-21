@@ -39,16 +39,15 @@ namespace LestingCraft.Gameplay
     public sealed class WildlifeSimulation
     {
         public const int SpeciesCount = 48;
-        public const int MaxAnimals = 384, MaxSites = 8192, ActiveLimit = 32, ActiveLimitV8 = 96;
+        public const int MaxAnimals = 384, MaxSites = 8192, ActiveLimit = 96;
         public readonly List<AnimalState> Animals = new List<AnimalState>();
         readonly HashSet<string> sites = new HashSet<string>();
-        readonly int seed, contentVersion;
+        readonly int seed;
         int cursor;
 
         // The surface callback is deliberately engine-independent. It returns the
         // natural surface block at a spawn location, before clearance is tested.
         public Func<int, int, int> SurfaceAt;
-        public Func<int, int, int> SkySurfaceAt;
 
         public delegate float Ground(float x, float z, float previousY, float radius, float height);
 
@@ -60,100 +59,69 @@ namespace LestingCraft.Gameplay
             30, 8, 40, 34, 85, 14, 95, 26, 30, 18, 10, 20, 16, 18, 68, 22, 32, 110, 28, 55,
             65, 48, 85, 115, 95, 42, 90, 130, 175, 140,
             70, 24, 16, 150,
-            88, 115, 58, 92, 36, 95, 120, 28,
-            // 42:PrismLynx 43:GeodeLeviathan 44:AshFlicker 45:StormWyrm 46:SporeStag 47:VoidWraith
-            96, 240, 42, 110, 60, 150
+            88, 115, 58, 92, 36, 95, 120, 28
         };
         static readonly int[] Meat =
         {
             3, 1, 4, 2, 6, 1, 7, 3, 2, 2, 1, 2, 1, 2, 5, 1, 2, 8, 3, 2,
             2, 1, 2, 5, 2, 1, 3, 2, 0, 1,
             4, 1, 1, 9,
-            3, 4, 2, 2, 2, 5, 6, 2,
-            2, 6, 1, 3, 3, 4
+            3, 4, 2, 2, 2, 5, 6, 2
         };
         static readonly int[] Hide =
         {
             2, 1, 2, 2, 4, 2, 4, 2, 3, 2, 1, 1, 2, 2, 3, 2, 3, 5, 2, 3,
             3, 2, 4, 4, 4, 2, 4, 5, 6, 5,
             5, 2, 2, 7,
-            4, 5, 3, 4, 3, 5, 6, 3,
-            2, 7, 1, 4, 3, 5
+            4, 5, 3, 4, 3, 5, 6, 3
         };
         static readonly int[] AttackDamage =
         {
             0, 0, 8, 6, 12, 0, 10, 0, 7, 0, 0, 0, 0, 0, 0, 9, 0, 11, 0, 0,
             11, 9, 14, 15, 12, 10, 13, 16, 19, 17,
             15, 7, 0, 0,
-            14, 11, 12, 15, 0, 0, 0, 0,
-            13, 21, 9, 16, 8, 22
+            14, 11, 12, 15, 0, 0, 0, 0
         };
         static readonly float[] Heights =
         {
             2.10f, .45f, 1.05f, .96f, 1.72f, .55f, 2.06f, 1.16f, .78f, .40f, .24f, .72f, .57f, .75f, 2.53f, .38f, .34f, 2.78f, .60f, .58f,
             1.35f, .34f, 1.31f, 1.52f, 1.02f, .48f, .58f, 2.73f, 3.14f, 2.70f,
             1.34f, .74f, .60f, 2.50f,
-            1.38f, 2.25f, .95f, 1.28f, .86f, 2.20f, 2.15f, .68f,
-            1.38f, 2.25f, .95f, 1.28f, .86f, 2.20f
+            1.38f, 2.25f, .95f, 1.28f, .86f, 2.20f, 2.15f, .68f
         };
         static readonly float[] Radii =
         {
             .34f, .15f, .36f, .26f, .56f, .16f, .64f, .24f, .22f, .22f, .18f, .48f, .28f, .24f, .50f, .26f, .28f, .82f, .26f, 1.25f,
             .36f, .36f, .82f, .54f, .95f, .28f, 1.25f, .58f, 1.12f, .65f,
             .32f, .70f, .42f, 2.10f,
-            .38f, .52f, .42f, .78f, .36f, .38f, .48f, .30f,
-            .38f, .52f, .42f, .78f, .36f, .38f
+            .38f, .52f, .42f, .78f, .36f, .38f, .48f, .30f
         };
         static readonly float[] Lengths =
         {
             1.65f, .48f, 1.80f, 1.52f, 2.50f, .98f, 2.62f, .98f, .88f, .98f, .38f, .95f, .42f, .46f, 2.79f, .72f, .78f, 2.70f, .97f, 3.45f,
             2.18f, 1.52f, 2.48f, 2.51f, 1.92f, .68f, 3.45f, 1.95f, 1.30f, 1.10f,
             2.11f, 1.52f, 1.02f, 6.40f,
-            2.15f, 1.85f, 1.15f, 2.35f, 1.10f, 1.75f, 2.05f, .82f,
-            2.15f, 1.85f, 1.15f, 2.35f, 1.10f, 1.75f
+            2.15f, 1.85f, 1.15f, 2.35f, 1.10f, 1.75f, 2.05f, .82f
         };
         static readonly float[] Walk =
         {
             .65f, .75f, .65f, 1.15f, .65f, 1.25f, .55f, .9f, 1.05f, .55f, .5f, 2.8f, 2.4f, .62f, .72f, .95f, .35f, .60f, .58f, 2.6f,
             1.45f, 1.15f, 1.10f, 1.05f, .85f, 2.9f, 2.7f, 1.35f, .75f, 1.55f,
             1.40f, 1.55f, .45f, .55f,
-            1.55f, 1.05f, 2.85f, 1.15f, 2.15f, .95f, 2.65f, 2.75f,
-            1.55f, .95f, 2.85f, 1.15f, 2.15f, .95f
+            1.55f, 1.05f, 2.85f, 1.15f, 2.15f, .95f, 2.65f, 2.75f
         };
         static readonly float[] Run =
         {
             3.8f, 4.2f, 3.8f, 4.6f, 3.3f, 4.8f, 3.4f, 3.6f, 4.4f, 2.1f, 2.7f, 4.5f, 4.1f, 2.4f, 3.5f, 3.6f, 1.2f, 3.9f, 2.8f, 4.6f,
             5.4f, 4.2f, 4.4f, 4.9f, 3.4f, 5.6f, 5.1f, 5.5f, 3.5f, 5.8f,
             5.9f, 4.6f, 1.4f, 2.6f,
-            5.8f, 3.8f, 5.4f, 4.5f, 4.2f, 4.6f, 5.2f, 4.8f,
-            5.8f, 3.4f, 5.4f, 4.5f, 4.2f, 4.6f
-        };
-
-        static readonly int[][] HabitatSpeciesV7 =
-        {
-            new[] { 0, 0, 1, 1, 5, 6, 6, 11 },
-            new[] { 0, 0, 1, 2, 2, 3, 4, 5, 8, 11 },
-            new[] { 0, 1, 3, 3, 4, 4, 6, 8, 11 },
-            new[] { 1, 1, 5, 5, 7, 11 },
-            new[] { 2, 2, 9, 9, 9, 10, 10, 10, 11 },
-            new[] { 1, 3, 7, 7, 7, 8, 11, 11 }
-        };
-
-        static readonly int[][] HabitatSpeciesV8 =
-        {
-            new[] { 0, 1, 5, 6, 11, 12, 16, 18 },             // 0: Meadow & Sakura glades
-            new[] { 0, 1, 2, 3, 4, 5, 8, 11, 12, 17 },        // 1: Mixed & Sakura Forests
-            new[] { 0, 1, 3, 4, 6, 8, 12, 13, 13, 17, 17 },   // 2: Snow / Taiga / Glacial Ice
-            new[] { 1, 5, 7, 11, 14, 14, 15, 15 },            // 3: Dunes & Red Mesa Canyon
-            new[] { 2, 9, 10, 11, 16, 16, 18, 18, 19 },       // 4: Marsh, Glow-Shroom & Water
-            new[] { 1, 3, 7, 8, 11, 12, 15, 17, 19 },         // 5: Rocky, Volcanic & Andromeda
-            new[] { 20, 21, 22, 23, 24, 25, 26, 27, 28, 29 }  // 6: Radia Irradiated Abyss — 10 hostile mutants!
+            5.8f, 3.8f, 5.4f, 4.5f, 4.2f, 4.6f, 5.2f, 4.8f
         };
 
         // v9 adds four species (30..33) without touching the v8 tables, so existing worlds
         // keep spawning exactly the animals they used to.
         // 30:FrostWolf, 31:GlassSpider, 32:FungusBeetle, 33:SkyWhale
-        static readonly int[][] HabitatSpeciesV9 =
+        static readonly int[][] HabitatSpecies =
         {
             // SkyWhale (33) is not a ground-meadow animal: it spawns only from the soaring
             // sky-island pass below, so it no longer appears in a forest glade.
@@ -166,19 +134,13 @@ namespace LestingCraft.Gameplay
             new[] { 20, 21, 22, 23, 24, 25, 26, 27, 28, 29 }
         };
 
-        public static bool IsFlyer(int s) { return s == 11 || s == 12 || s == 19 || s == 25 || s == 26 || s == 33 || s == 36 || s == 38 || s == 40 || s == 41 || s == 44 || s == 47; }
+        public static bool IsFlyer(int s) { return s == 11 || s == 12 || s == 19 || s == 25 || s == 26 || s == 33 || s == 36 || s == 38 || s == 40 || s == 41; }
         public static bool IsRadiaMutant(int s) { return (s >= 20 && s < 30) || (s >= 34 && s <= 37); }
-        public static bool IsInfernoBeast(int s) { return s >= 34 && s <= 37; }
-        public static bool IsParadiseCreature(int s) { return s >= 38 && s <= 41; }
-        /// <summary>Deep Frontier fauna (Crystalia, Emberfall, Aquaria, Stormreach, Verdant, Nihility).</summary>
-        public static bool IsFrontierCreature(int s) { return s >= 42 && s <= 47; }
-        public static bool IsAquatic(int s) { return s == 43; }
         public static bool IsAggressive(int s) { return s >= 0 && s < AttackDamage.Length && AttackDamage[s] > 0; }
 
-        public WildlifeSimulation(int seed, WildlifeSave saved = null, int contentVersion = 2)
+        public WildlifeSimulation(int seed, WildlifeSave saved = null)
         {
             this.seed = seed;
-            this.contentVersion = contentVersion;
             if (saved == null) return;
             if (saved.sites != null)
                 foreach (string site in saved.sites)
@@ -204,11 +166,7 @@ namespace LestingCraft.Gameplay
             }
         }
 
-        bool ValidSpecies(int s)
-        {
-            int limit = contentVersion >= 12 ? SpeciesCount : contentVersion >= 9 ? 42 : contentVersion >= 8 ? 20 : contentVersion >= 7 ? 12 : 3;
-            return s >= 0 && s < limit;
-        }
+        bool ValidSpecies(int s) { return s >= 0 && s < SpeciesCount; }
         static bool Finite(float v) { return !float.IsNaN(v) && !float.IsInfinity(v) && Math.Abs(v) < 32000; }
         static int Index(int s) { return s >= 0 && s < SpeciesCount ? s : 2; }
         static float ClampFlight(float h) { return Finite(h) && h >= 2.8f && h <= 8.5f ? h : 4.5f; }
@@ -233,38 +191,9 @@ namespace LestingCraft.Gameplay
             return new AnimalLoot { id = a.id, meat = Meat[Index(a.species)], hide = Hide[Index(a.species)] };
         }
 
-        static readonly int[] SomniaSpecies = { 19, 33, 38, 30, 31, 12 };
-        static readonly int[] LushExoSpecies = { 33, 19, 40, 39, 32, 31, 11 };
-        static readonly int[] CryoWorldSpecies = { 30, 31, 13, 12, 19 };
-        static readonly int[] VolcanicWorldSpecies = { 35, 36, 37 };
-
-        // Deep Frontier habitats (13..18). Species 42..47 are exclusive to these realms.
-        // 42:PrismLynx 43:GeodeLeviathan 44:EmberWisp 45:StormRaptor 46:SporeStag 47:VoidWraith
-        static readonly int[][] FrontierSpecies =
-        {
-            new[] { 42, 42, 31, 30, 19 },           // 13 Crystalia
-            new[] { 35, 36, 34, 44, 44, 25 },       // 14 Emberfall
-            new[] { 43, 43, 16, 18, 19, 21 },       // 15 Aquaria
-            new[] { 45, 45, 26, 11, 27 },           // 16 Stormreach
-            new[] { 46, 46, 32, 10, 31, 2 },        // 17 Verdant
-            new[] { 47, 47, 29, 28, 19 }            // 18 Nihility
-        };
-
         public static int Habitat(int surface, int x, int z, int seed)
         {
-            if (surface == -16) return 7;  // Dimension.Inferno sentinel
-            if (surface == -17) return 8;  // Dimension.Paradise sentinel
-            if (surface == -12) return 9;  // Dimension.Somnia twilight sentinel
-            if (surface == -18) return 10; // Lush exoplanets (Kepler452b, Trappist1e, AndromedaPrime)
-            if (surface == -19) return 11; // Cryo moons & ice worlds (Titan, Oberon, Triton, ProximaB)
-            if (surface == -20) return 12; // Volcanic worlds (JupiterIo, Venus)
-            if (surface == -21) return 13; // Crystalia — prismic crystal fields
-            if (surface == -22) return 14; // Emberfall — soot shelves & magma shore
-            if (surface == -23) return 15; // Aquaria — reefs, kelp cathedrals, abyss
-            if (surface == -24) return 16; // Stormreach — lattice plateaus & charge scars
-            if (surface == -25) return 17; // Verdant — mycelium loam & cap canopies
-            if (surface == -26) return 18; // Nihility — glass scarps & inverted fragments
-            if (surface == 78 || surface == 79 || surface == 80 || surface == 82 || surface == 88 || surface == 89) return 6;
+            if (surface == 78 || surface == 79 || surface == 80 || surface == 82 || surface == 88) return 6;
             if (surface == 33 || surface == 34 || surface == 7 || surface == 61) return 4;
             if (surface == 6 || surface == 43 || surface == 62) return 3;
             if (surface == 27 || surface == 32 || surface == 1 || surface == 64 || surface == 67) return 5;
@@ -272,27 +201,10 @@ namespace LestingCraft.Gameplay
             return (int)(Hash((int)Math.Floor(x / 160.0), (int)Math.Floor(z / 160.0), seed ^ 81473) % 2);
         }
 
-        public static int SpeciesForHabitat(uint hash, int habitat, int contentVersion = 7)
+        public static int SpeciesForHabitat(uint hash, int habitat)
         {
-            if (habitat == 7 && contentVersion >= 11)
-                return 34 + (int)((hash >> 16) % 4u);
-            if (habitat == 8 && contentVersion >= 11)
-                return 38 + (int)((hash >> 16) % 4u);
-            if (habitat == 9 && contentVersion >= 11)
-                return SomniaSpecies[(int)((hash >> 16) % (uint)SomniaSpecies.Length)];
-            if (habitat == 10 && contentVersion >= 11)
-                return LushExoSpecies[(int)((hash >> 16) % (uint)LushExoSpecies.Length)];
-            if (habitat == 11 && contentVersion >= 11)
-                return CryoWorldSpecies[(int)((hash >> 16) % (uint)CryoWorldSpecies.Length)];
-            if (habitat == 12 && contentVersion >= 11)
-                return VolcanicWorldSpecies[(int)((hash >> 16) % (uint)VolcanicWorldSpecies.Length)];
-            if (habitat >= 13 && habitat <= 18 && contentVersion >= 12)
-                return FrontierSpecies[habitat - 13][(int)((hash >> 16) % (uint)FrontierSpecies[habitat - 13].Length)];
-            if (habitat == 6 && contentVersion >= 9)
-                return 20 + (int)((hash >> 16) % 10u);
-            int[][] table = contentVersion >= 9 ? HabitatSpeciesV9
-                : contentVersion >= 8 ? HabitatSpeciesV8 : HabitatSpeciesV7;
-            int[] choices = table[Math.Max(0, Math.Min(5, habitat))];
+            if (habitat == 6) return 20 + (int)((hash >> 16) % 10u);
+            int[] choices = HabitatSpecies[Math.Max(0, Math.Min(5, habitat))];
             return choices[(int)((hash >> 16) % (uint)choices.Length)];
         }
 
@@ -306,11 +218,9 @@ namespace LestingCraft.Gameplay
         public void Spawn(AnimalObserver p, Ground ground)
         {
             if (!p.alive || !Finite(p.x) || !Finite(p.z)) return;
-            bool abundantV8 = contentVersion >= 8;
-            bool vibrantV11 = contentVersion >= 11;
-            int cellSize = vibrantV11 ? 15 : abundantV8 ? 18 : 24;
-            int radiusCells = vibrantV11 ? 5 : abundantV8 ? 3 : 2;
-            int maxTotal = abundantV8 ? MaxAnimals : 256;
+            int cellSize = 15;
+            int radiusCells = 5;
+            int maxTotal = MaxAnimals;
             int cx = (int)Math.Floor(p.x / cellSize), cz = (int)Math.Floor(p.z / cellSize);
             for (int dz = -radiusCells; dz <= radiusCells; dz++)
                 for (int dx = -radiusCells; dx <= radiusCells; dx++)
@@ -322,20 +232,18 @@ namespace LestingCraft.Gameplay
                     float ax = sx * cellSize + 3 + h % (uint)(cellSize - 6) + .5f;
                     float az = sz * cellSize + 3 + (h >> 8) % (uint)(cellSize - 6) + .5f;
                     float distance = (ax - p.x) * (ax - p.x) + (az - p.z) * (az - p.z);
-                    float minSq = vibrantV11 ? 64f : abundantV8 ? 100f : 144f;
-                    float maxSq = vibrantV11 ? 7225f : abundantV8 ? 5625f : 3600f;
+                    float minSq = 64f;
+                    float maxSq = 7225f;
                     if (distance < minSq || distance > maxSq) continue;
                     sites.Add(key);
-                    if (vibrantV11 ? (h % 9 == 0) : abundantV8 ? (h % 6 == 0) : (h % 2 != 0)) continue;
-                    int species = (int)((h >> 16) % 3);
-                    if (contentVersion >= 7)
+                    if (h % 9 == 0) continue;
+                    int species;
                     {
                         int ix = (int)Math.Floor(ax), iz = (int)Math.Floor(az);
                         int surface = SurfaceAt == null ? 3 : SurfaceAt(ix, iz);
-                        species = SpeciesForHabitat(h, Habitat(surface, ix, iz, seed), contentVersion);
+                        species = SpeciesForHabitat(h, Habitat(surface, ix, iz, seed));
                     }
-                    int herdCount = vibrantV11 ? (IsFlyer(species) ? 2 + (int)(h % 2) : 3 + (int)(h % 3))
-                                  : abundantV8 ? (IsFlyer(species) ? 2 : 2 + (int)(h % 2)) : 1;
+                    int herdCount = IsFlyer(species) ? 2 + (int)(h % 2) : 3 + (int)(h % 3);
                     for (int m = 0; m < herdCount && Animals.Count < maxTotal; m++)
                     {
                         float ox = m == 0 ? 0f : ((int)((h >> (m * 5)) % 7) - 3) * 1.45f;
@@ -355,32 +263,6 @@ namespace LestingCraft.Gameplay
                         });
                     }
 
-                    // Sky-Island wildlife & soaring SkyWhales / Golden Eagles (contentVersion >= 11)
-                    int skyY = vibrantV11 && SkySurfaceAt != null ? SkySurfaceAt((int)Math.Floor(ax), (int)Math.Floor(az)) : -1;
-                    if (vibrantV11 && skyY > 40 && Animals.Count < maxTotal - 3)
-                    {
-                        string skyKey = "sky:" + key;
-                        if (!sites.Contains(skyKey) && sites.Count < MaxSites)
-                        {
-                            sites.Add(skyKey);
-                            int[] skyChoices = { 33, 11, 19, 0, 1, 12 };
-                            int skySpecies = skyChoices[(int)((h >> 11) % (uint)skyChoices.Length)];
-                            bool skyFlyer = IsFlyer(skySpecies);
-                            float say = ground(ax, az, skyY + 1f, Radius(skySpecies), Height(skySpecies) + (skyFlyer ? 6f : 0f));
-                            if (Finite(say))
-                            {
-                                float sFlight = skySpecies == 33 ? 7.2f : skySpecies == 11 ? 5.0f : skySpecies == 19 ? 4.5f : skySpecies == 12 ? 3.8f : 0f;
-                                Animals.Add(new AnimalState
-                                {
-                                    id = "a:" + skyKey,
-                                    species = skySpecies, health = MaxHealth(skySpecies),
-                                    x = ax, y = say + sFlight, z = az, homeX = ax, homeZ = az,
-                                    goalX = ax, goalZ = az, yaw = (h * 53u) % 360,
-                                    timer = 1, flightHeight = sFlight, flightPhase = 0.8f
-                                });
-                            }
-                        }
-                    }
                 }
         }
 
@@ -398,14 +280,14 @@ namespace LestingCraft.Gameplay
         {
             if (observers == null || Animals.Count == 0) return;
             dt = Math.Max(0, Math.Min(.25f, dt));
-            int active = 0, count = Animals.Count, start = contentVersion >= 7 ? cursor % count : 0;
+            int active = 0, count = Animals.Count, start = cursor % count;
             int visited = 0;
             for (; visited < count; visited++)
             {
                 AnimalState a = Animals[(start + visited) % count];
                 if (a.dead) continue;
                 AnimalObserver nearest = default(AnimalObserver);
-                float best = contentVersion >= 8 ? 5625f : 3600f;
+                float best = 5625f;
                 foreach (AnimalObserver p in observers)
                 {
                     if (!p.alive) continue;
@@ -413,7 +295,7 @@ namespace LestingCraft.Gameplay
                     if (d < best) { best = d; nearest = p; }
                 }
                 if (nearest.id == null) continue;
-                if (active++ >= (contentVersion >= 8 ? ActiveLimitV8 : ActiveLimit)) break;
+                if (active++ >= ActiveLimit) break;
                 if (IsFlyer(a.species))
                 {
                     float old = a.flightHeight;
@@ -515,7 +397,7 @@ namespace LestingCraft.Gameplay
                 a.yaw = (float)(Math.Atan2(nx - a.x, nz - a.z) * 180 / Math.PI);
                 a.x = nx; a.z = nz; a.y = ny;
             }
-            if (contentVersion >= 7) cursor = (start + Math.Max(1, visited)) % count;
+            cursor = (start + Math.Max(1, visited)) % count;
         }
 
         public AnimalLoot Hit(string id, int weapon, float x, float y, float z)

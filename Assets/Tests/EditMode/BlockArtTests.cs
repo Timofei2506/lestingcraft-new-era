@@ -9,20 +9,14 @@ namespace LestingCraft.Tests
     {
         [Test] public void EveryItemHasARealFlatNormalVoxelObjectAndDetailedIcon()
         {
-            foreach(int id in ItemArtwork.AllIds)
+            foreach(int id in LestingCraft.Gameplay.Items.CatalogIds)
             {
                 var model=VoxelItemModels.Get(id);Assert.IsNotNull(model,"Object "+id);Assert.Greater(model.cells.Length,id==165?400:1000,"Arrows are thin projectiles (132 voxels by design); all other items keep the detail floor");
                 var mesh=VoxelItemModels.MeshFor(id);Assert.IsNotNull(mesh);Assert.Greater(mesh.vertexCount,100);
                 Assert.LessOrEqual(mesh.bounds.size.x,1.001f);Assert.LessOrEqual(mesh.bounds.size.y,1.001f);Assert.LessOrEqual(mesh.bounds.size.z,1.001f);
                 foreach(var normal in mesh.normals)Assert.That(Mathf.Abs(normal.x)+Mathf.Abs(normal.y)+Mathf.Abs(normal.z),Is.EqualTo(1).Within(.0001f));
-                Assert.GreaterOrEqual(ItemArtwork.Get(id).width,384);
+                var icon=Resources.Load<Texture2D>("Generated/Icons/Item"+id);Assert.IsNotNull(icon,"Baked icon "+id);Assert.GreaterOrEqual(icon.width,384);
             }
-        }
-        [Test] public void HealthZonesHaveSquareCornersNotRoundedSprites()
-        {
-            var obj=new GameObject("Square HUD test",typeof(RectTransform));
-            try{var body=obj.AddComponent<HealthSilhouette>();body.Build();foreach(var zone in body.Zones){Assert.IsNull(zone.sprite);Assert.AreEqual(Image.Type.Simple,zone.type);}}
-            finally{Object.DestroyImmediate(obj);}
         }
         [Test] public void BlockCharacterHasNoCurvedPrimitivesAndUsesDetailedAtlas()
         {

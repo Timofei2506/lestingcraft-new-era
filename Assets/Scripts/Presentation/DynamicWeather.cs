@@ -13,14 +13,12 @@ namespace LestingCraft.Presentation
         Camera cameraView;Material fog;GameObject fogPlane;ParticleSystem rain,snow,motes;float timer;Light sunlight;Material sky;
         MoteKind lastMoteKind=MoteKind.None;PrecipitationStyle lastPrecipStyle=(PrecipitationStyle)(-1);
         float clouds,precipitation,wind,wetness,snowAmount,submerged;
-        int lastSkyMode=-1;float lastSkyStrength=-1f;float lastStormStrike=-1f;
-        readonly float[] lastGlow=new float[8];
         readonly Dictionary<Vector3,GameObject> fires=new Dictionary<Vector3,GameObject>();
         public WeatherSample Sample {get;private set;}
         public void Initialize(SurvivalSession session,Camera view)
         {
             Session=session;cameraView=view;sunlight=RenderSettings.sun;sky=RenderSettings.skybox;
-            Sample=WeatherSample.At(session.Data.seed,(int)session.World.Dimension,session.Data.clock);
+            Sample=WeatherSample.At(session.Data.seed,session.Data.clock);
             clouds=Sample.Clouds;precipitation=Sample.Precipitation;wind=Sample.Wind;
             fog=new Material(Resources.Load<Material>("Generated/Atmosphere"));
             fogPlane=GameObject.CreatePrimitive(PrimitiveType.Quad);fogPlane.name="Volumetric light shafts / height fog";Destroy(fogPlane.GetComponent<Collider>());
@@ -52,11 +50,8 @@ namespace LestingCraft.Presentation
         void UpdateMotes(float glow)
         {
             if(!motes)return;
-            bool inSpace=Session!=null&&Session.World!=null&&
-                (Session.World.Dimension==Dimension.Moon||Session.World.Dimension==Dimension.Mercury||Session.World.Dimension==Dimension.Pluto);
-            var p=MoteField.Resolve(Session!=null&&Session.World?Session.World.Dimension:Dimension.Lestingia,
-                precipitation,wind,glow,Session!=null&&Session.Sheltered);
-            if(inSpace||submerged>.5f)p=MoteField.NoneProfile;
+            var p=MoteField.Resolve(precipitation,wind,glow,Session!=null&&Session.Sheltered);
+            if(submerged>.5f)p=MoteField.NoneProfile;
             var main=motes.main;
             if(p.Kind!=lastMoteKind)
             {
@@ -107,7 +102,7 @@ namespace LestingCraft.Presentation
         void LateUpdate()
         {
             if(!Session||!cameraView||!sunlight||!sky)return;
-            Sample=WeatherSample.At(Session.Data.seed,(int)Session.World.Dimension,Session.Data.clock);
+            Sample=WeatherSample.At(Session.Data.seed,Session.Data.clock);
             float dt=Mathf.Min(Time.deltaTime,.25f),blend=1-Mathf.Exp(-dt/6);
             clouds=Mathf.Lerp(clouds,Sample.Clouds,blend);precipitation=Mathf.Lerp(precipitation,Sample.Precipitation,blend);wind=Mathf.Lerp(wind,Sample.Wind,blend);
             snowAmount=Mathf.Lerp(snowAmount,Sample.Kind==WeatherKind.Snow?precipitation:0,blend);
@@ -118,20 +113,17 @@ namespace LestingCraft.Presentation
             float windX=Mathf.Sin((float)(Session.Data.clock/90)+Session.Data.seed%1000)*wind;
             var rainWind=rain.velocityOverLifetime;rainWind.x=windX*3;rainWind.z=wind;
             var snowWind=snow.velocityOverLifetime;snowWind.x=windX*1.5f;snowWind.z=wind*.3f;
-            float precipScale=AtmosphereLighting.PrecipitationScaleForRealm(Session.World.Dimension);
-            float effPrecip=precipitation*precipScale;
-            float effSnow=snowAmount*precipScale;
-            Shader.SetGlobalFloat("_GlobalWindStrength",wind);Shader.SetGlobalFloat("_GlobalWetness",wetness*precipScale);Shader.SetGlobalFloat("_GlobalSnow",effSnow);
+            float effPrecip=precipitation;
+            float effSnow=snowAmount;
+            Shader.SetGlobalFloat("_GlobalWindStrength",wind);Shader.SetGlobalFloat("_GlobalWetness",wetness);Shader.SetGlobalFloat("_GlobalSnow",effSnow);
             // Rain rings on open water: a real weather cue the surface did not have before.
             Shader.SetGlobalFloat("_LCWaterRain",Mathf.Max(0f,effPrecip-effSnow)*(Session.Sheltered?0f:1f));
             rain.transform.position=snow.transform.position=cameraView.transform.position+Vector3.up*15;
             float outside=Session.Sheltered||inWater?0:1;
-            // Falling stuff looks like the realm, not like the overworld: soot tumbles over
-            // Emberfall, monsoons streak over Aquaria, spores drift over Verdant, and vacuum or
-            // sealed realms emit nothing at all (PrecipitationLook is engine-free and tested).
+            // Rain streaks vs snow flakes follow the current weather sample.
             bool snowing=effSnow>effPrecip*.5f;
-            var look=PrecipitationLooks.Resolve(Session.World.Dimension,snowing);
-            bool shows=PrecipitationLooks.Visible(Session.World.Dimension,Mathf.Max(effPrecip,effSnow));
+            var look=PrecipitationLooks.Resolve(snowing);
+            bool shows=PrecipitationLooks.Visible(Mathf.Max(effPrecip,effSnow));
             if(shows&&look.Style!=lastPrecipStyle)
             {
                 lastPrecipStyle=look.Style;
@@ -147,42 +139,18 @@ namespace LestingCraft.Presentation
             snowVelocity.y=-1.7f*look.Fall;
             var re=rain.emission;re.rateOverTime=outside*(shows?Mathf.Max(0f,effPrecip-effSnow)*1400:0f);
             var se=snow.emission;se.rateOverTime=outside*(shows?effSnow*80:0f);
-            float realmClouds=AtmosphereLighting.CloudCoverageForRealm(Session.World.Dimension,clouds);
-            var light=AtmosphereLighting.At(Session.Data.clock,Session.World.Dimension,clouds,precipitation);light.Apply(sunlight,Session.Data.clock);
+            float realmClouds=clouds;
+            var light=AtmosphereLighting.At(Session.Data.clock,clouds,precipitation);light.Apply(sunlight,Session.Data.clock);
             sky.SetVector("_CloudOffset",CloudField.Offset(Session.Data.clock,Session.Data.seed,wind));sky.SetFloat("_CloudCoverage",realmClouds);sky.SetFloat("_CloudSteps",VisualSettings.Current.CloudSteps);
             Shader.SetGlobalFloat("_LCSunGlareWeather",1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.3f,.9f,realmClouds))*.95f);
-            // Frontier sky effects: one global packet per frame, resolved from the pure
-            // SkyEffects table so the skybox shader keeps a single branch and the choice of
-            // effect per realm is unit-testable without Unity.
-            SkyEffects.Resolve(Session.World.Dimension,Session.Data.clock,light.Daylight,out int skyMode,out float skyStrength,out float skyTime,out float skySeed);
-            // Live strike envelope for surfaces that should react to a bolt (water sheen, and any
-            // future material reading _LCStormGleam). Same clock + same realm seed as the sky, so
-            // the sea lights up on the beat of the visible flash instead of a generic pulse.
-            float stormStrike=SkyEffects.For(Session.World.Dimension).Effect==SkyEffect.Lightning
-                ?RealmSoundscape.StrikeAt(Session.Data.clock,skySeed):0f;
-            if(Mathf.Abs(stormStrike-lastStormStrike)>.004f)Shader.SetGlobalVector("_LCStormGleam",new Vector4(stormStrike,1f,0f,0f));
-            lastStormStrike=stormStrike;
-            if(skyMode!=lastSkyMode||skyStrength>0f||lastSkyStrength>0f)
-            {
-                Shader.SetGlobalFloat("_LCSkyEffect",skyMode);
-                Shader.SetGlobalFloat("_LCSkyStrength",skyStrength);
-                Shader.SetGlobalVector("_LCSkyParams",new Vector4(skyTime+skySeed,1f,0f,skySeed));
-                lastSkyMode=skyMode;lastSkyStrength=skyStrength;
-            }
-            // Living-surface glow: one float per surface for the current realm, resolved from the
-            // engine-free SurfaceGlows table. Surfaces the realm does not use are pushed to 0 so a
-            // realm switch can never leave a previous world's glow switched on.
-            var glowProfile=SurfaceGlows.ForRealm(Session.World.Dimension,light.Daylight);
-            foreach(var kind in SurfaceGlows.All)
-            {
-                float value=kind==glowProfile.Kind?glowProfile.StrengthAt(light.Daylight):0f;
-                if(Mathf.Abs(value-lastGlow[(int)kind])<.004f)continue;
-                Shader.SetGlobalFloat(SurfaceGlows.GlobalName(kind),value);
-                lastGlow[(int)kind]=value;
-            }
+            // Earth sky effects are off (clear sky shader still reads the globals; keep them zeroed).
+            Shader.SetGlobalFloat("_LCSkyEffect",0f);
+            Shader.SetGlobalFloat("_LCSkyStrength",0f);
+            Shader.SetGlobalVector("_LCSkyParams",Vector4.zero);
+            Shader.SetGlobalVector("_LCStormGleam",Vector4.zero);
 
-            UpdateMotes(glowProfile.StrengthAt(light.Daylight));
-            fog.SetFloat("_Density",AtmosphereProfile.Density(effPrecip,submerged)*AtmosphereLighting.FogDensityMultiplierForRealm(Session.World.Dimension));
+            UpdateMotes(0f);
+            fog.SetFloat("_Density",AtmosphereProfile.Density(effPrecip,submerged));
             fog.SetFloat("_Steps",VisualSettings.Current.FogSteps);
             fog.SetColor("_FogTint",Color.Lerp(light.Horizon,light.DeepWater*2,submerged));fog.SetFloat("_Submerged",submerged);
             Shader.SetGlobalFloat("_FogHeight",44);
@@ -214,7 +182,6 @@ namespace LestingCraft.Presentation
         {
             Shader.SetGlobalFloat("_GlobalWetness",0);Shader.SetGlobalFloat("_GlobalSnow",0);Shader.SetGlobalFloat("_GlobalWindStrength",0);Shader.SetGlobalFloat("_LCWaterRain",0);
             Shader.SetGlobalFloat("_LCSkyEffect",0);Shader.SetGlobalFloat("_LCSkyStrength",0);
-            foreach(var kind in SurfaceGlows.All){Shader.SetGlobalFloat(SurfaceGlows.GlobalName(kind),0f);lastGlow[(int)kind]=0f;}
             if(fogPlane)Destroy(fogPlane);if(fog)Destroy(fog);
         }
     }

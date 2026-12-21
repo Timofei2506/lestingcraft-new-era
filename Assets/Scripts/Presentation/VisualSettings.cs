@@ -245,7 +245,7 @@ namespace LestingCraft.Presentation
 
     public static class WorldAtmosphere
     {
-        public static void Configure(Camera camera, int realm, double clock = 420)
+        public static void Configure(Camera camera, double clock = 420)
         {
             Clear();
             var root = new GameObject("WorldAtmosphere");
@@ -263,7 +263,7 @@ namespace LestingCraft.Presentation
             var sky = new Material(Resources.Load<Material>("Generated/Sky"));
             RenderSettings.skybox = sky;
             camera.clearFlags = CameraClearFlags.Skybox;
-            AtmosphereLighting.At(clock, (LestingCraft.World.Dimension)realm, .22f, 0).Apply(light, clock);
+            AtmosphereLighting.At(clock, .22f, 0).Apply(light, clock);
             sky.SetFloat("_CloudCoverage", .24f);
             root.AddComponent<AtmosphereLifetime>().Sky = sky;
             RenderSettings.fog = false;

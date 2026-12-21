@@ -130,8 +130,7 @@ namespace LestingCraft.Presentation
         void LateUpdate()
         {
             if (!view || !player) return;
-            bool inSpaceHelm = player.Game && player.Game.SpaceHelm != null && player.Game.SpaceHelm.Active;
-            view.enabled = player.Active && player.World && player.World.Ready && !inSpaceHelm;
+            view.enabled = player.Active && player.World && player.World.Ready;
             bool hasTorch = player.Game && player.Game.Session && player.Game.Session.Inventory.offhand.count > 0;
             left.gameObject.SetActive(hasTorch);
             if (!view.enabled) return;

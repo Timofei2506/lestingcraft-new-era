@@ -10,10 +10,10 @@ namespace LestingCraft.Tests
   {var c=new ChunkData();c.SetBlock(3,4,3,1);c.SetBlock(4,4,3,5);var m=ChunkMesher.Build(c,0,0,(x,y,z)=>0);Assert.AreEqual(11,m.FaceCount);Assert.AreEqual(66,m.ColliderTriangles.Count);c.SetBlock(3,4,3,5);Assert.AreEqual(10,ChunkMesher.Build(c,0,0,(x,y,z)=>0).FaceCount);}
   [Test] public void SkylightFallbackUsesGreenAndKeepsAmbientOcclusionInRed()
   {var c=new ChunkData();c.SetBlock(3,4,3,1);var m=ChunkMesher.Build(c,0,0,(x,y,z)=>0,0,false,0,(x,y,z)=>0);foreach(var color in m.Colors){Assert.AreEqual(0,color.g);Assert.Greater(color.r,0);}}
-  [TestCase(1)] [TestCase(2)] [TestCase(3)] [TestCase(4)] [TestCase(5)] [TestCase(6)] public void ColumnJobMatchesVersionedSampler(int content)
-  {using(var blocks=new NativeArray<ushort>(ChunkData.BlockCount,Allocator.TempJob)){var job=new GenerateChunkJob{OriginX=-16,OriginZ=-16,Seed=2506,Dimension=Dimension.Lestingia,ContentVersion=content,Blocks=blocks};for(int i=0;i<256;i++)job.Execute(i);for(int x=0;x<16;x+=3)for(int z=0;z<16;z+=3)for(int y=0;y<110;y++)Assert.AreEqual(TerrainGenerator.SampleContent(x-16,y,z-16,2506,Dimension.Lestingia,content),blocks[ChunkData.IndexOf(x,y,z)]);}}
+  [Test] public void ColumnJobMatchesSampler()
+  {using(var blocks=new NativeArray<ushort>(ChunkData.BlockCount,Allocator.TempJob)){var job=new GenerateChunkJob{OriginX=-16,OriginZ=-16,Seed=2506,Blocks=blocks};for(int i=0;i<256;i++)job.Execute(i);for(int x=0;x<16;x+=3)for(int z=0;z<16;z+=3)for(int y=0;y<110;y++)Assert.AreEqual(TerrainGenerator.SampleContent(x-16,y,z-16,2506),blocks[ChunkData.IndexOf(x,y,z)]);}}
   [Test] public void LegacyContentKeepsRulesAndVersions()
-  {Assert.AreEqual(1,TerrainGenerator.Version);Assert.AreEqual(12,new SessionSave().contentVersion);Assert.IsTrue(GameRules.AcceptsRoom(5,GameRules.Version));Assert.IsTrue(GameRules.AcceptsRoom(6,GameRules.Version));}
+  {Assert.AreEqual(1,TerrainGenerator.Version);Assert.AreEqual(8,new SessionSave().contentVersion);Assert.IsTrue(GameRules.AcceptsRoom(5,GameRules.Version));Assert.IsTrue(GameRules.AcceptsRoom(6,GameRules.Version));}
   [Test] public void OldSavedWorldKeepsGenerationAfterLoadStore()
   {const string key="LC.Session.V3";bool had=PlayerPrefs.HasKey(key);string previous=PlayerPrefs.GetString(key);try{PlayerPrefs.SetString(key,"{\"schema\":3,\"contentVersion\":2,\"seed\":2506,\"mode\":0,\"player\":{}}");var loaded=LocalSave.Load();Assert.IsNotNull(loaded);Assert.AreEqual(2,loaded.contentVersion);LocalSave.Store(loaded);Assert.AreEqual(2,LocalSave.Load().contentVersion);}finally{if(had)PlayerPrefs.SetString(key,previous);else PlayerPrefs.DeleteKey(key);PlayerPrefs.Save();}}
   [Test] public void LeafCutoutIsBoundAndHasForwardShadowDepthAndNormalPasses()

@@ -10,34 +10,34 @@ namespace LestingCraft.Tests
         [Test] public void SeedAndCoordinatesAreDeterministic()
         {
             for(int x=-20;x<=20;x+=4)for(int z=-20;z<=20;z+=4)for(int y=0;y<100;y+=7)
-                Assert.AreEqual(TerrainGenerator.Sample(x,y,z,2506,Dimension.Lestingia),TerrainGenerator.Sample(x,y,z,2506,Dimension.Lestingia));
+                Assert.AreEqual(TerrainGenerator.Sample(x,y,z,2506),TerrainGenerator.Sample(x,y,z,2506));
         }
         [Test] public void DifferentSeedsChangeHeight()
         {
-            bool changed=false;for(int x=-50;x<50;x++)if(TerrainGenerator.Height(x,17,1,Dimension.Lestingia)!=TerrainGenerator.Height(x,17,902,Dimension.Lestingia))changed=true;
+            bool changed=false;for(int x=-50;x<50;x++)if(TerrainGenerator.Height(x,17,1)!=TerrainGenerator.Height(x,17,902))changed=true;
             Assert.IsTrue(changed);
         }
-        [TestCase(Dimension.Lestingia)]
-        public void GroundedDimensionsHaveProtectedFloor(Dimension dimension)
-        {for(int x=-30;x<30;x+=5)Assert.AreEqual(BlockRegistry.BedrockId,TerrainGenerator.Sample(x,0,8,2506,dimension));}
+        [Test]
+        public void WorldHasProtectedFloor()
+        {for(int x=-30;x<30;x+=5)Assert.AreEqual(BlockRegistry.BedrockId,TerrainGenerator.Sample(x,0,8,2506));}
 
         [Test] public void OutsideHeightReturnsAir()
-        {Assert.AreEqual(0,TerrainGenerator.Sample(3,-1,3,2506,Dimension.Lestingia));Assert.AreEqual(0,TerrainGenerator.Sample(3,256,3,2506,Dimension.Lestingia));}
+        {Assert.AreEqual(0,TerrainGenerator.Sample(3,-1,3,2506));Assert.AreEqual(0,TerrainGenerator.Sample(3,256,3,2506));}
         [Test] public void ColumnJobMatchesSamplerIncludingNegativeChunkCoordinates()
         {
             using(var blocks=new NativeArray<ushort>(ChunkData.BlockCount,Allocator.TempJob))
             {
-                var job=new GenerateChunkJob{OriginX=-16,OriginZ=-32,Seed=2506,Dimension=Dimension.Lestingia,Blocks=blocks};
+                var job=new GenerateChunkJob{OriginX=-16,OriginZ=-32,Seed=2506,Blocks=blocks};
                 for(int c=0;c<256;c++)job.Execute(c);
                 for(int x=0;x<16;x+=3)for(int z=0;z<16;z+=3)for(int y=0;y<120;y++)
-                    Assert.AreEqual(TerrainGenerator.Sample(x-16,y,z-32,2506,Dimension.Lestingia),blocks[ChunkData.IndexOf(x,y,z)]);
+                    Assert.AreEqual(TerrainGenerator.SampleContent(x-16,y,z-32,2506),blocks[ChunkData.IndexOf(x,y,z)]);
             }
         }
         [TestCase(-1,-1)] [TestCase(-16,-1)] [TestCase(-17,-2)] [TestCase(0,0)] [TestCase(15,0)] [TestCase(16,1)]
         public void ChunkMappingUsesFloorForNegativeCoordinates(int world,int chunk)
         {Assert.AreEqual(chunk,VoxelWorld.ChunkCoordinate(world));}
         [Test] public void TerrainNeverProducesUnknownBlocks()
-        {for(int d=0;d<1;d++)for(int y=0;y<256;y++)Assert.LessOrEqual(TerrainGenerator.Sample(-13,y,7,-2147483648,(Dimension)d),14);}
+        {for(int y=0;y<256;y++)Assert.LessOrEqual(TerrainGenerator.Sample(-13,y,7,-2147483648),14);}
     }
     public class ChunkMesherTests
     {

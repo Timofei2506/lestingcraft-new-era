@@ -28,7 +28,7 @@ namespace LestingCraft.World
    {
     int a=cx+dx,b=cz+dz;uint h=TerrainGenerator.Hash(a,0,b,seed^33019);if((a!=0||b!=0)&&h%3!=0)continue;
     int ax=a*64+20+(int)(h%24),az=b*64+20+(int)((h>>8)%24);if(math.abs(x-ax)>29||math.abs(z-az)>23)continue;
-    int top=TerrainGenerator.Height(ax,az,seed,Dimension.Lestingia);if(top<44||top>64)continue;int bottom=math.max(9,top-24);
+    int top=TerrainGenerator.Height(ax,az,seed);if(top<44||top>64)continue;int bottom=math.max(9,top-24);
     if(y<bottom-6||y>top+1)continue;float t=math.saturate((top-y)/(float)(top-bottom)),bend=4*t*(1-t);
     float px=ax+15*t+3*bend,pz=az+8*t-3*bend,radius=2.6f+t*1.1f;
     if(y>=bottom&&y<=top+1&&(x-px)*(x-px)+(z-pz)*(z-pz)<radius*radius)return true;
@@ -53,7 +53,7 @@ namespace LestingCraft.World
    {
     int a=cx+dx,b=cz+dz;uint h=TerrainGenerator.Hash(a,0,b,seed^11549);int ax=a*8+1+(int)(h%6),az=b*8+1+(int)((h>>8)%6);
     float density=ForestDensity(ax,az,seed);if((h>>16)%1000>=density*920)continue;
-    int top=TerrainGenerator.Height(ax,az,seed,Dimension.Lestingia);if(top<=42||top>=65||Entrance(ax,top,az,seed))continue;
+    int top=TerrainGenerator.Height(ax,az,seed);if(top<=42||top>=65||Entrance(ax,top,az,seed))continue;
     int kind=(int)((h>>20)%10),tall=kind<6?8+(int)((h>>4)%5):kind<8?11+(int)((h>>4)%5):13+(int)((h>>4)%6);
     int rx=x-ax,rz=z-az,dist=rx*rx+rz*rz;
     for(int dy=1;dy<=tall+4;dy++)
@@ -74,9 +74,9 @@ namespace LestingCraft.World
    if(y>height){if(y<=40)return 7;return trees.At(y);}
    if(Cave(x,y,z,seed,height))return 0;
    ushort raw=y==height?(height<=41?(ushort)6:height>=64?(ushort)14:(ushort)3):y>height-4?(ushort)2:TerrainGenerator.Hash(x,y,z,seed)%143==0?(ushort)13:(ushort)1;
-   return TerrainGenerator.Expanded(raw,x,y,z,seed,Dimension.Lestingia,height,2);
+   return TerrainGenerator.Expanded(raw,x,y,z,seed,height);
   }
   public static ushort Sample(int x,int y,int z,int seed)
-  {if(y<0||y>=256)return 0;int h=TerrainGenerator.Height(x,z,seed,Dimension.Lestingia);var trees=y>h&&y<h+48?Trees(x,z,seed,h):default(TreeColumn);return Column(x,y,z,seed,h,trees);}
+  {if(y<0||y>=256)return 0;int h=TerrainGenerator.Height(x,z,seed);var trees=y>h&&y<h+48?Trees(x,z,seed,h):default(TreeColumn);return Column(x,y,z,seed,h,trees);}
  }
 }

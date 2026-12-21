@@ -26,15 +26,6 @@ public static class PresentationAssets
         EnsureMenuBackdrop();
         EnsureItemIcons();
         EnsureCharacterAtlas();
-        var storyBlood = AssetDatabase.LoadAssetAtPath<Material>(Folder + "/StoryBlood.mat");
-        if (!storyBlood)
-        {
-            storyBlood = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
-            AssetDatabase.CreateAsset(storyBlood, Folder + "/StoryBlood.mat");
-        }
-        storyBlood.shader = Shader.Find("Universal Render Pipeline/Unlit");
-        storyBlood.SetColor("_BaseColor", new Color(.21f, .027f, .024f));
-        EditorUtility.SetDirty(storyBlood);
         var albedo = Array("Albedo", "albedo", false);
         var normal = Array("Normal", "normal", true);
         var mask = Array("Mask", "mask", true);
@@ -302,7 +293,7 @@ public static class PresentationAssets
     static void EnsureItemIcons()
     {
         if (!AssetDatabase.IsValidFolder(Folder + "/Icons")) AssetDatabase.CreateFolder(Folder, "Icons");
-        foreach (int id in LestingCraft.Presentation.ItemArtwork.AllIds)
+        foreach (int id in LestingCraft.Gameplay.Items.CatalogIds)
         {
             string path = Folder + "/Icons/Item" + id + ".asset";
             string source = "Assets/Resources/VoxelIcons/Item" + id + ".png";

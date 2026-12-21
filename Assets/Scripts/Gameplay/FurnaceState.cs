@@ -5,7 +5,7 @@ namespace LestingCraft.Gameplay
     [Serializable] public sealed class FurnaceState
     {
         public ItemStack input=new ItemStack(),fuel=new ItemStack(),output=new ItemStack();
-        public float burn,progress;public int recipe,x,y,z,realm;
+        public float burn,progress;public int recipe,x,y,z;
         public const float CookSeconds=8;
         public static int Result(int id)=>id==110?112:id==114?111:id==4?123:ExpandedContent.Smelt(id);
         public static float FuelSeconds(int id)=>id==4?18:id==120?6:id==121?3:id==123||id==147?40:0;
@@ -35,12 +35,12 @@ namespace LestingCraft.Gameplay
             }
             return changed;
         }
-        public FurnaceState Clone()=>new FurnaceState{input=input.Clone(),fuel=fuel.Clone(),output=output.Clone(),burn=burn,progress=progress,recipe=recipe,x=x,y=y,z=z,realm=realm};
+        public FurnaceState Clone()=>new FurnaceState{input=input.Clone(),fuel=fuel.Clone(),output=output.Clone(),burn=burn,progress=progress,recipe=recipe,x=x,y=y,z=z};
         public void Normalize()
         {
             input=Inventory.Clean(input);fuel=Inventory.Clean(fuel);output=Inventory.Clean(output);
             burn=Finite(burn)?Math.Max(0,Math.Min(40,burn)):0;progress=Finite(progress)?Math.Max(0,Math.Min(CookSeconds,progress)):0;
-            if(Result(recipe)==0){recipe=0;progress=0;}if(realm<0||realm>4)realm=0;
+            if(Result(recipe)==0){recipe=0;progress=0;}
         }
         static bool Finite(float value)=>!float.IsNaN(value)&&!float.IsInfinity(value);
     }

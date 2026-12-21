@@ -45,90 +45,21 @@ namespace LestingCraft.Gameplay
 
         public IReadOnlyList<AnimalState> Animals => simulation != null ? (IReadOnlyList<AnimalState>)simulation.Animals : Array.Empty<AnimalState>();
 
-        Dimension activeDim = Dimension.Lestingia;
-
-        public static bool SupportsWildlife(Dimension d)
-        {
-            switch (d)
-            {
-                case Dimension.Lestingia:
-                case Dimension.Radia:
-                case Dimension.Inferno:
-                case Dimension.Paradise:
-                case Dimension.Somnia:
-                case Dimension.Kepler452b:
-                case Dimension.Trappist1e:
-                case Dimension.AndromedaPrime:
-                case Dimension.Europa:
-                case Dimension.Titan:
-                case Dimension.Pluto:
-                case Dimension.ProximaB:
-                case Dimension.Venus:
-                case Dimension.Mercury:
-                    return true;
-                default:
-                    return false;
-            }
-        }
-
-        bool Enabled
-        {
-            get
-            {
-                return session && SupportsWildlife(session.World.Dimension) &&
-                    (!session.Game.Online || session.World.ContentVersion >= 2);
-            }
-        }
+        bool Enabled => session && session.World.Ready;
 
         public void Initialize(SurvivalSession s)
         {
             session = s;
-            activeDim = s.World.Dimension;
-            simulation = new WildlifeSimulation(s.World.Seed, activeDim == Dimension.Lestingia ? s.Data.wildlife : null, s.World.ContentVersion);
+            simulation = new WildlifeSimulation(s.World.Seed, s.Data.wildlife);
             simulation.SurfaceAt = SurfaceAt;
-            simulation.SkySurfaceAt = SkySurfaceAt;
             groundCallback = Ground;
             damageCallback = DealDamage;
         }
 
-        void SyncActiveDimensionIfChanged()
-        {
-            if (!session || !session.World || session.World.Dimension == activeDim) return;
-            if (activeDim == Dimension.Lestingia && simulation != null)
-                session.Data.wildlife = simulation.Save();
-            foreach (var kv in visuals)
-                if (kv.Value) Destroy(kv.Value.gameObject);
-            visuals.Clear();
-            foreach (var v in pool)
-                if (v) Destroy(v.gameObject);
-            pool.Clear();
-            activeDim = session.World.Dimension;
-            simulation = new WildlifeSimulation(
-                session.World.Seed ^ ((int)activeDim * 7919),
-                activeDim == Dimension.Lestingia ? session.Data.wildlife : null,
-                session.World.ContentVersion);
-            simulation.SurfaceAt = SurfaceAt;
-            simulation.SkySurfaceAt = SkySurfaceAt;
-        }
-
-        int SkySurfaceAt(int x, int z)
-        {
-            if (session.World.ContentVersion < 11 || session.World.Dimension != Dimension.Lestingia)
-                return -1;
-            int skyY;
-            return RealmWondersPlan.TryGetSkySurface(x, z, session.World.Seed, out skyY) ? skyY : -1;
-        }
 
         int SurfaceAt(int x, int z)
         {
-            Dimension d = session.World.Dimension;
-            if (d == Dimension.Inferno) return -16;
-            if (d == Dimension.Paradise) return -17;
-            if (d == Dimension.Somnia) return -12;
-            if (d == Dimension.Kepler452b || d == Dimension.Trappist1e || d == Dimension.AndromedaPrime) return -18;
-            if (d == Dimension.Europa || d == Dimension.Titan || d == Dimension.Pluto || d == Dimension.ProximaB) return -19;
-            if (d == Dimension.Venus || d == Dimension.Mercury) return -20;
-            int y = TerrainGenerator.Height(x, z, session.World.Seed, d);
+            int y = TerrainGenerator.Height(x, z, session.World.Seed);
             return session.World.GetBlock(x, y, z);
         }
 
@@ -163,7 +94,7 @@ namespace LestingCraft.Gameplay
             if (packet.animals != null)
             {
                 remote.Clear();
-                int limit = session.World.ContentVersion >= 11 ? WildlifeSimulation.SpeciesCount : session.World.ContentVersion >= 10 ? 40 : session.World.ContentVersion >= 9 ? 30 : session.World.ContentVersion >= 8 ? 20 : session.World.ContentVersion >= 7 ? 12 : 3;
+                int limit = WildlifeSimulation.SpeciesCount;
                 foreach (AnimalState a in packet.animals)
                     if (a != null && a.id != null && !a.dead && a.species >= 0 && a.species < limit &&
                         Finite(a.x) && Finite(a.y) && Finite(a.z) && Finite(a.yaw) && remote.Count < WildlifeSimulation.MaxAnimals)
@@ -290,10 +221,6 @@ namespace LestingCraft.Gameplay
                     int estHp = Mathf.Max(0, rem.health - dealtDmg);
                     bool estKill = estHp <= 0;
                     GameAudio.PlayMobHit(estKill);
-                    CombatFeedbackOverlay.NotifyHit(hitPt, dealtDmg, estKill,
-                        AnimalSculpts.SpeciesNames[Mathf.Clamp(rem.species, 0, AnimalSculpts.SpeciesNames.Length - 1)],
-                        estHp, WildlifeSimulation.MaxHealth(rem.species),
-                        WildlifeSimulation.IsRadiaMutant(rem.species) || WildlifeSimulation.IsAggressive(rem.species));
                 }
                 session.Game.SendAnimalHit(id, weapon == 102 || weapon == 103 || Weapons.Has(weapon) ? weapon : 0, request);
                 return;
@@ -317,34 +244,25 @@ namespace LestingCraft.Gameplay
             AnimalLoot result = simulation.Hit(id, weapon, p.x, p.y, p.z);
             bool killedNow = result != null || a.dead;
             GameAudio.PlayMobHit(killedNow);
-            CombatFeedbackOverlay.NotifyHit(worldHit, dealtDmg, killedNow,
-                AnimalSculpts.SpeciesNames[Mathf.Clamp(a.species, 0, AnimalSculpts.SpeciesNames.Length - 1)],
-                killedNow ? 0 : a.health, WildlifeSimulation.MaxHealth(a.species),
-                WildlifeSimulation.IsRadiaMutant(a.species) || WildlifeSimulation.IsAggressive(a.species));
             if (!session.Creative && !arrow) session.Inventory.WearTool();
             if (result != null)
             {
                 if (!session.Creative)
                 {
                     AddLoot(result);
-                    AwardRealmBonusDrop(a.species);
+                    AwardOutpostBonusDrop(a.species);
                 }
                 session.Checkpoint();
             }
         }
 
-        void AwardRealmBonusDrop(int species)
+        void AwardOutpostBonusDrop(int species)
         {
-            if (WildlifeSimulation.IsInfernoBeast(species))
+            // Basalt-field species (35/37) also drop charcoal and a rare gold nugget.
+            if (species == 35 || species == 37)
             {
-                session.Inventory.Add(147, 2); // Каменный уголь / пепел
-                if (species == 35 || species == 37) session.Inventory.Add(142, 1); // Золотой слиток Преисподней
-            }
-            else if (WildlifeSimulation.IsParadiseCreature(species))
-            {
-                session.Inventory.Add(BlockRegistry.AndromedaCrystalId, 1);
-                ushort flower = (ushort)(94 + (species % 4));
-                session.Inventory.Add(flower, 2);
+                session.Inventory.Add(147, 2);
+                session.Inventory.Add(142, 1);
             }
         }
 
@@ -352,13 +270,11 @@ namespace LestingCraft.Gameplay
 
         bool SpawnSurface(int block)
         {
-            if (session.World.Dimension != Dimension.Lestingia && session.World.Dimension != Dimension.Radia)
-                return block > 0 && block != BlockRegistry.WaterId && block != BlockRegistry.LavaId && BlockRegistry.IsSolid((ushort)block);
-            if (block == 3 || block == 2 || block == 14) return true;
-            if (session.World.ContentVersion >= 11 && (block == 65 || block == 12 || block == 30 || block == 41 || block == 42 || block == 10 || block == 62 || block == 64 || block == 68 || block == 88)) return true;
-            if (session.World.ContentVersion >= 9 && (block == 78 || block == 79 || block == 80 || block == 83 || block == 88)) return true;
-            return session.World.ContentVersion >= 7 &&
-                (block == 1 || block == 6 || block == 27 || block == 32 || block == 33 || block == 34 || block == 43);
+            if (block == 3 || block == 2 || block == 14) return true;        // grass / dirt / snow
+            if (block == 65 || block == 12 || block == 30 || block == 41 || block == 42 ||
+                block == 10 || block == 62 || block == 64 || block == 68 || block == 88) return true;
+            if (block == 79 || block == 80 || block == 83) return true;
+            return block == 1 || block == 6 || block == 27 || block == 32 || block == 33 || block == 34 || block == 43;
         }
 
         float Ground(float x, float z, float previousY, float radius, float height)
@@ -366,11 +282,11 @@ namespace LestingCraft.Gameplay
             var w = session.World;
             int ix = Mathf.FloorToInt(x), iz = Mathf.FloorToInt(z);
             if (!w.Contains(ix, 1, iz)) return float.NaN;
-            int natural = TerrainGenerator.Height(ix, iz, w.Seed, w.Dimension) + 1;
-            int hi = previousY < 0 ? (w.ContentVersion >= 11 ? natural + 17 : natural + 1) : Mathf.FloorToInt(previousY) + 2;
+            int natural = TerrainGenerator.Height(ix, iz, w.Seed) + 1;
+            int hi = previousY < 0 ? natural + 17 : Mathf.FloorToInt(previousY) + 2;
             int lo = previousY < 0 ? natural - 2 : Mathf.FloorToInt(previousY) - 2;
-            int minY = w.Dimension == Dimension.Inferno ? 33 : w.Dimension == Dimension.Paradise ? 39 : w.Dimension == Dimension.Lestingia || w.Dimension == Dimension.Radia ? 42 : 6;
-            int maxY = w.Dimension == Dimension.Inferno ? InfernoTerrain.CeilingTop - 4 : (w.ContentVersion >= 11 ? 230 : 100);
+            const int minY = 42;
+            const int maxY = 230;
             for (int y = hi; y >= lo; y--)
             {
                 bool valid = true, supported = false;
@@ -440,9 +356,7 @@ namespace LestingCraft.Gameplay
 
         void Update()
         {
-            SyncActiveDimensionIfChanged();
-            if (!Enabled || !session.World.Ready) { HideAll(); return; }
-            if (!session.Game.Online && session.Game.Paused && !session.Game.InventoryOpen) return;
+            if (!Enabled) { HideAll(); return; }
             if (session.Data.campaign.runEnded) { HideAll(); return; }
 
             expired.Clear();
@@ -533,12 +447,8 @@ namespace LestingCraft.Gameplay
                         // Deterministic jitter, no allocation: the manager is GC-sensitive.
                         int h = (a.GetHashCode() * 7919) ^ (int)(Time.time * 7f);
                         callClock = .18f + (h & 1023) / 1023f * .30f;
-                        if (FaunaVoices.IsFrontier(a.species))
-                        {
-                            if (a.anger > 0f) GameAudio.PlayFaunaThreat(a.species);
-                            else GameAudio.PlayFaunaCall(a.species, .38f);
-                        }
-                        else if (a.anger > 0f) GameAudio.PlayFaunaThreat(a.species);
+                        if (a.anger > 0f) GameAudio.PlayFaunaThreat(a.species);
+                        else GameAudio.PlayFaunaCall(a.species, .38f);
                     }
                 }
                 candidates[i] = null;

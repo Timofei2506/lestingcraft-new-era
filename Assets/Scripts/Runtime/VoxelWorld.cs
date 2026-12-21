@@ -183,7 +183,7 @@ namespace LestingCraft.Runtime
         {
             var entry = new Generation { Key=key, Buffer=new NativeArray<ushort>(ChunkData.BlockCount,Allocator.Persistent) };
             entry.Job=new GenerateChunkJob { OriginX=key.x*16,OriginZ=key.y*16,Seed=Seed,
-                Dimension=Dimension,ContentVersion=ContentVersion,Blocks=entry.Buffer }.Schedule(256,16);
+                Blocks=entry.Buffer }.Schedule(256,16);
             generating.Add(key,entry);
             return entry;
         }
@@ -234,8 +234,6 @@ namespace LestingCraft.Runtime
         public int ContentVersion { get; private set; }
         public int BaseSeed { get; private set; }
         public int Seed { get; private set; }
-        public Dimension Dimension { get; private set; }
-        public int ActiveRealmId { get; private set; }
         public bool Online { get; private set; }
         public bool Ready { get; private set; }
         public int LoadedChunks { get { return chunks.Count; } }
@@ -286,12 +284,13 @@ namespace LestingCraft.Runtime
             bakedColliders = baked;
         }
 
-        public void Initialize(int seed, Dimension dimension, bool online, int contentVersion = 7)
+        /// <summary>Single natural world (biomes/relief/caves/vegetation). The old
+        /// per-dimension seeding and content-version ladder are gone.</summary>
+        public void Initialize(int seed, bool online)
         {
             Active = this;
             BaseSeed = seed;
-            ActiveRealmId = (int)dimension;
-            Seed = seed; ContentVersion = contentVersion; Dimension = dimension; Online = online;
+            Seed = seed; ContentVersion = BiomeGenerator.Version; Online = online;
             detailQuality = LestingCraft.Presentation.VisualSettings.Current.Preset;
             crystalMaterial = new Material(Resources.Load<Material>("Generated/Crystal"));
             glassMaterial = new Material(Resources.Load<Material>("Generated/Glass"));
@@ -325,7 +324,7 @@ namespace LestingCraft.Runtime
         public static int ChunkCoordinate(int value) { return Mathf.FloorToInt(value / 16f); }
         public bool Contains(int x, int y, int z)
         {
-            int bound = ContentVersion >= 4 ? 384 : 64;
+            const int bound = 384;
             return y >= 0 && y < 256 && Mathf.Abs(x) < 32000 && Mathf.Abs(z) < 32000 &&
                 (!Online || (x >= -bound && x < bound && z >= -bound && z < bound));
         }
@@ -342,7 +341,7 @@ namespace LestingCraft.Runtime
             var key = new Vector2Int(ChunkCoordinate(x), ChunkCoordinate(z));
             View view;
             if (chunks.TryGetValue(key, out view)) return view.Data.GetBlock(x - key.x * 16, y, z - key.y * 16);
-            return TerrainGenerator.SampleContent(x, y, z, Seed, Dimension, ContentVersion);
+            return TerrainGenerator.SampleContent(x, y, z, Seed);
         }
         public bool InFluid(Vector3 point, int fluid)
         {
@@ -457,10 +456,7 @@ namespace LestingCraft.Runtime
 
         public void Edit(int x, int y, int z, ushort block, bool rebuildLight)
         {
-            int maxAllowed = Online && ContentVersion < 2 ? 18 :
-                ContentVersion >= 8 ? LestingCraft.Gameplay.ExpandedContent.MaxBlock :
-                ContentVersion >= 7 ? 53 :
-                ContentVersion >= 5 ? 48 : 46;
+            int maxAllowed = LestingCraft.Gameplay.ExpandedContent.MaxBlock;
             if (!Contains(x, y, z) || y == 0 || block == BlockRegistry.BedrockId || block > maxAllowed) return;
             var pos = new Vector3Int(x, y, z);
             if (!CanAcceptEdit(pos)) return;
@@ -809,7 +805,7 @@ namespace LestingCraft.Runtime
             // Detail vegetation (grass blades/tufts) is authored only inside the detail ring on
             // top-detail presets: outside it the blades are sub-pixel and cost vertices + draw
             // work for nothing. The mesh silhouette (blocks) is unchanged.
-            bool decorate = Dimension == LestingCraft.World.Dimension.Lestingia && !v.Far &&
+            bool decorate = !v.Far &&
                 LestingCraft.Presentation.VisualSettings.Current.DetailQuality >= 2;
             meshTask = Task.Run(() => ChunkMesher.Build(snapshot.Chunk, snapshot.X, snapshot.Z,
                 snapshot.Block, seed, decorate, quality, snapshot.Light,
@@ -904,8 +900,7 @@ namespace LestingCraft.Runtime
                     }
                     if (sid == BlockRegistry.TorchBlockId || sid == BlockRegistry.LanternBlockId ||
                         sid == BlockRegistry.FurnaceId || sid == BlockRegistry.GlowShroomId ||
-                        sid == BlockRegistry.NuclearReactorId || sid == BlockRegistry.ElectricFloodlightId ||
-                        sid == BlockRegistry.RadiaTerminalId)
+                        sid == BlockRegistry.NuclearReactorId || sid == BlockRegistry.ElectricFloodlightId)
                     {
                         var lampGo = new GameObject(sid == BlockRegistry.LanternBlockId ? "LanternLight" :
                             sid == BlockRegistry.TorchBlockId ? "TorchLight" : "PlacedObjectLight");
@@ -918,7 +913,6 @@ namespace LestingCraft.Runtime
                             sid == BlockRegistry.GlowShroomId ? new Color(.30f, .92f, .88f) :
                             sid == BlockRegistry.NuclearReactorId ? new Color(.22f, .78f, 1f) :
                             sid == BlockRegistry.ElectricFloodlightId ? new Color(.92f, .96f, 1f) :
-                            sid == BlockRegistry.RadiaTerminalId ? new Color(.28f, .95f, .52f) :
                             new Color(1f, .72f, .34f);
                         light.intensity = sid == BlockRegistry.ElectricFloodlightId ? 2.4f :
                             sid == BlockRegistry.LanternBlockId || sid == BlockRegistry.NuclearReactorId ? 1.55f :
@@ -939,69 +933,18 @@ namespace LestingCraft.Runtime
 
         public LestingCraft.Gameplay.SavedBlock[] ExportEdits()
         {
-            int currentRealm = ActiveRealmId != 0 || Dimension == Dimension.Lestingia ? ActiveRealmId : (int)Dimension;
             var result = new List<LestingCraft.Gameplay.SavedBlock>();
             foreach (var edit in edits)
                 result.Add(new LestingCraft.Gameplay.SavedBlock
                 {
-                    realm = currentRealm, x = edit.Key.x, y = edit.Key.y, z = edit.Key.z, block = edit.Value
+                    x = edit.Key.x, y = edit.Key.y, z = edit.Key.z, block = edit.Value
                 });
             return result.ToArray();
         }
-        public LestingCraft.Gameplay.SavedBlock[] ExportAllMergedEdits(LestingCraft.Gameplay.SavedBlock[] existingAllRealms)
+        /// <summary>Single-world save: previous edits are replaced by the live edit set.</summary>
+        public LestingCraft.Gameplay.SavedBlock[] ExportAllMergedEdits(LestingCraft.Gameplay.SavedBlock[] existing)
         {
-            int currentRealm = ActiveRealmId != 0 || Dimension == Dimension.Lestingia ? ActiveRealmId : (int)Dimension;
-            var result = new List<LestingCraft.Gameplay.SavedBlock>();
-            if (existingAllRealms != null)
-            {
-                for (int i = 0; i < existingAllRealms.Length; i++)
-                {
-                    var b = existingAllRealms[i];
-                    if (b != null && b.realm != currentRealm) result.Add(b);
-                }
-            }
-            foreach (var edit in edits)
-                result.Add(new LestingCraft.Gameplay.SavedBlock
-                {
-                    realm = currentRealm, x = edit.Key.x, y = edit.Key.y, z = edit.Key.z, block = edit.Value
-                });
-            return result.ToArray();
-        }
-        public void SwitchPlanet(Dimension targetDimension, LestingCraft.Gameplay.SavedBlock[] allSavedBlocks = null,
-            int? seedOverride = null, int? realmIdOverride = null)
-        {
-            var disposable = work as IDisposable;
-            if (disposable != null) disposable.Dispose();
-            work = null;
-            ClearGeneration();
-            pendingJob.Complete();
-            if (pendingBuffer.IsCreated) pendingBuffer.Dispose();
-            ClearMeshWorkers();
-            foreach (var pair in chunks)
-            {
-                Skylight.Remove(pair.Key.x, pair.Key.y);
-                DisposeView(pair.Value);
-            }
-            chunks.Clear();
-            dirty.Clear();
-            edits.Clear();
-            editRevision++;
-            Dimension = targetDimension;
-            Seed = seedOverride ?? (BaseSeed != 0 ? BaseSeed : Seed);
-            ActiveRealmId = realmIdOverride ?? (int)targetDimension;
-            Ready = false;
-            if (allSavedBlocks != null)
-            {
-                int targetRealm = ActiveRealmId;
-                for (int i = 0; i < allSavedBlocks.Length; i++)
-                {
-                    var e = allSavedBlocks[i];
-                    if (e != null && e.realm == targetRealm && Contains(e.x, e.y, e.z))
-                        edits[new Vector3Int(e.x, e.y, e.z)] = (ushort)e.block;
-                }
-            }
-            RenderSettings.fog = false;
-            if (skyVolume) skyVolume.Invalidate();
+            return ExportEdits();
         }
         public bool NearCampfire(Vector3 point, float radius = 6)
         {

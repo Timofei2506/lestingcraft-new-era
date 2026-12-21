@@ -140,52 +140,21 @@ namespace LestingCraft.Presentation
             clips["amb_wind"]  = SynthSeamlessLoop("amb_wind", 4.0f, 0.06f, 0.14f, 0f);
             clips["amb_rain"]  = SynthSeamlessLoop("amb_rain", 3.5f, 0.28f, 0.55f, 0f);
             clips["amb_radia"] = SynthSeamlessLoop("amb_radia", 4.0f, 0.04f, 0.09f, 58f);
-            clips["amb_space"] = SynthSeamlessLoop("amb_space", 4.0f, 0.03f, 0.07f, 82f);
 
-            // Deep Frontier ambience (2.0): one pair of layers per world so the six new
-            // dimensions stop borrowing the overworld wind. Every key here must also appear in
-            // RealmSoundscape.LoopKeys / DetailKeys - check_realm_soundscape_core enforces it.
-            clips["amb_crystal"] = SynthCrystalAir();
-            clips["amb_ash"]     = SynthSeamlessLoop("amb_ash", 4.5f, 0.10f, 0.30f, 41f);
-            clips["amb_ocean"]   = SynthOceanSurf();
-            clips["amb_storm"]   = SynthSeamlessLoop("amb_storm", 5.0f, 0.16f, 0.34f, 34f);
-            clips["amb_fungal"]  = SynthSeamlessLoop("amb_fungal", 5.0f, 0.05f, 0.12f, 63f);
-            clips["amb_void"]    = SynthVoidDrone();
-            clips["amb_paradise"]= SynthSeamlessLoop("amb_paradise", 4.0f, 0.07f, 0.10f, 0f);
-            clips["amb_hum"]     = SynthSeamlessLoop("amb_hum", 4.0f, 0.02f, 0.04f, 120f);
 
-            // Guardian voices for the six Deep Frontier bosses (BossVoices table).
-            clips["boss_hit_crystal"]   = SynthMetallicTap(0.22f, 1480f, 2210f);
-            clips["boss_death_crystal"] = SynthChime(0.85f, 1480f, 990f);
-            clips["boss_hit_cinder"]    = SynthImpact(0.30f, 74f, 1.0f);
-            clips["boss_death_cinder"]  = SynthBreak(0.75f, 58f, 0.75f, 0.9f);
-            clips["boss_hit_abyss"]     = SynthSplashSlap();
-            clips["boss_death_abyss"]   = SynthSplash(0.9f, 96f, 1.0f);
-            clips["boss_hit_thunder"]   = SynthThunderCrack();
-            clips["boss_death_thunder"] = SynthThunder();
-            clips["boss_hit_mycelium"]  = SynthSquish();
-            clips["boss_death_mycelium"]= SynthSquishLong();
-            clips["boss_hit_void"]      = SynthVoidPulse();
-            clips["boss_death_void"]    = SynthVoidCollapse();
+            // Single-world guardian voice.
+            clips["boss_hit"]   = SynthImpact(0.30f, 74f, 1.0f);
+            clips["boss_death"] = SynthBreak(0.75f, 58f, 0.75f, 0.9f);
 
-            // Fauna calls (FaunaVoices table): frontier species must not share the deer grunt.
-            clips["fauna_mammal"]    = SynthMammalCall();
-            clips["fauna_reptile"]   = SynthReptileHiss();
-            clips["fauna_chitin"]    = SynthCricketTrill();
-            clips["fauna_mutant"]    = SynthMutantWail();
-            clips["fauna_crystal"]   = SynthCrystalCall();
-            clips["fauna_leviathan"] = SynthLeviathanCall();
-            clips["fauna_ember"]     = SynthEmberFlicker();
-            clips["fauna_storm"]     = SynthStormBeast();
-            clips["fauna_spore"]     = SynthSporeCall();
-            clips["fauna_void"]      = SynthVoidWhisper();
+            // Earth fauna calls.
+            clips["fauna_mammal"]  = SynthMammalCall();
+            clips["fauna_reptile"] = SynthReptileHiss();
+            clips["fauna_bird"]    = SynthBirdChirp();
 
             clips["ice_tick"]    = SynthIceTick();
             clips["ember_pop"]   = SynthEmberPop();
             clips["wave_crash"]  = SynthWaveCrash();
             clips["thunder"]     = SynthThunder();
-            clips["spore_tick"]  = SynthSporeTick();
-            clips["void_pulse"]  = SynthVoidPulse();
         }
 
         public AudioClip GetClip(string key)
@@ -867,11 +836,10 @@ namespace LestingCraft.Presentation
             sfxSource.PlayOneShot(clip, Mathf.Clamp01(gain));
         }
 
-        public static void PlayFootstep(ushort belowBlock, bool sprinting, bool crouching, bool inStation)
+        public static void PlayFootstep(ushort belowBlock, bool sprinting, bool crouching)
         {
             if (!Instance) return;
             float vol = crouching ? 0.22f : sprinting ? 0.62f : 0.44f;
-            if (inStation) { Instance.PlaySfx("step_metal", vol, .94f, 1.06f); return; }
             switch (ClassifyBlock(belowBlock))
             {
                 case SurfaceSoundKind.Grass: Instance.PlaySfx("step_grass", vol, .92f, 1.08f); break;
@@ -927,35 +895,35 @@ namespace LestingCraft.Presentation
         }
 
         public static void PlaySwing()        { if (Instance) Instance.PlaySfx("swing", .48f, .92f, 1.08f); }
-        /// <summary>
-        /// Guardian feedback: frontier worlds use their own voice and pitch from BossVoices, the
-        /// 1.x guardians keep the shipped impact/kill chord.
-        /// </summary>
-        public static void PlayBossHit(Dimension realm, bool killed)
+        /// <summary>Boss feedback: the single world's guardian keeps the shipped impact/kill chord.</summary>
+        public static void PlayBossHit(bool killed)
         {
             if (!Instance) return;
-            var voice = BossVoices.For(realm);
-            Instance.PlaySfx(killed ? voice.Death : voice.Hit, killed ? .86f * voice.Gain : .74f * voice.Gain,
-                voice.Pitch * .97f, voice.Pitch * 1.03f);
+            Instance.PlaySfx(killed ? "boss_death" : "boss_hit", killed ? .86f : .74f, .97f, 1.03f);
         }
 
-        /// <summary>
-        /// One ambient creature call. Frontier species voice their own call (FaunaVoices), the
-        /// legacy species keep the generic mammal/reptile/bird sounds.
-        /// </summary>
+        /// <summary>One ambient creature call (earth fauna voices only).</summary>
         public static void PlayFaunaCall(int species, float volume)
         {
             if (!Instance) return;
-            var voice = FaunaVoices.For(species);
-            Instance.PlaySfx(FaunaVoices.Key(voice), Mathf.Clamp01(volume), .90f, 1.12f);
+            Instance.PlaySfx(FaunaVoiceKey(species), Mathf.Clamp01(volume), .90f, 1.12f);
         }
 
         /// <summary>Angry/alarmed variant: same voice, higher and louder.</summary>
         public static void PlayFaunaThreat(int species)
         {
             if (!Instance) return;
-            var voice = FaunaVoices.For(species);
-            Instance.PlaySfx(FaunaVoices.Key(voice), .46f, 1.04f, 1.22f);
+            Instance.PlaySfx(FaunaVoiceKey(species), .46f, 1.04f, 1.22f);
+        }
+
+        static string FaunaVoiceKey(int species)
+        {
+            switch (species)
+            {
+                case 2: case 6: case 13: return "fauna_reptile";
+                case 5: case 8: case 9: case 12: case 14: return "fauna_bird";
+                default: return "fauna_mammal";
+            }
         }
 
         public static void PlayMobHit(bool killed)
@@ -991,7 +959,7 @@ namespace LestingCraft.Presentation
             float masterAmb = AmbientGain;
             var session = game ? game.Session : null;
             var world = session ? session.World : null;
-            bool playingWorld = session != null && world != null && world.Ready && !game.Paused;
+            bool playingWorld = session != null && world != null && world.Ready;
             if (!playingWorld || masterAmb <= 0.001f)
             {
                 ambientPrimary.volume = Mathf.MoveTowards(ambientPrimary.volume, 0f, Time.unscaledDeltaTime * 1.5f);
@@ -999,15 +967,12 @@ namespace LestingCraft.Presentation
                 return;
             }
 
-            Dimension dim = world.Dimension;
-            bool inSpace = game.DockedAtOrbitalStation || game.InMoonFlight || (game.SpaceHelm != null && game.SpaceHelm.Active);
-            bool raining = !inSpace && session.Data != null && RealmSoundscape.WeatherReaches(dim) &&
-                           WeatherSample.At(session.Data.seed, (int)dim, session.Data.clock).Precipitation > 0.15f;
+            // Single natural world soundscape: wind bed, rain overlay, bird/cricket details by
+            // time of day (the old RealmSoundscape per-realm table was removed with the realms).
+            bool raining = session.Data != null &&
+                           WeatherSample.At(session.Data.seed, session.Data.clock).Precipitation > 0.15f;
 
-            // Ambience is table-driven: RealmSoundscape owns which layers a world uses and how
-            // loud they sit, this method only crossfades towards that mix.
-            var mix = inSpace ? RealmSoundscape.Space : RealmSoundscape.For(dim);
-            var wantClip = GetClip(mix.Primary);
+            var wantClip = GetClip("amb_wind");
             if (ambientPrimary.clip != wantClip)
             {
                 ambientPrimary.clip = wantClip;
@@ -1015,55 +980,33 @@ namespace LestingCraft.Presentation
             }
             float shelterScale = session.Sheltered ? 0.45f : 1f;
             ambientPrimary.volume = Mathf.MoveTowards(ambientPrimary.volume,
-                masterAmb * mix.PrimaryVolume * shelterScale, Time.deltaTime * 0.8f);
+                masterAmb * 0.32f * shelterScale, Time.deltaTime * 0.8f);
 
-            // Rain overlays the overworld mix (and any world whose weather is wet) instead of
-            // replacing the realm layer, so a downpour in Lestingia still sits over the wind.
-            string secondaryKey = raining && !mix.HasSecondary ? "amb_rain" : (mix.HasSecondary ? mix.Secondary : null);
-            float secondaryVolume = raining && !mix.HasSecondary ? 0.48f : mix.SecondaryVolume;
-            var secondaryClip = string.IsNullOrEmpty(secondaryKey) ? null : GetClip(secondaryKey);
+            var secondaryClip = raining ? GetClip("amb_rain") : null;
             if (secondaryClip != null)
             {
                 if (ambientSecondary.clip != secondaryClip) { ambientSecondary.clip = secondaryClip; ambientSecondary.Play(); }
                 ambientSecondary.volume = Mathf.MoveTowards(ambientSecondary.volume,
-                    masterAmb * secondaryVolume * shelterScale, Time.deltaTime * 0.7f);
+                    masterAmb * 0.48f * shelterScale, Time.deltaTime * 0.7f);
             }
             else
             {
                 ambientSecondary.volume = Mathf.MoveTowards(ambientSecondary.volume, 0f, Time.deltaTime * 0.9f);
             }
 
-            // Realm detail one-shots. Stormreach does not use a timer at all: its thunder is
-            // edge-triggered from the same clock+seed the sky shader uses for the flash, so the
-            // clap lands with the visible bolt (plus a short travel lag) and ahead of the flash
-            // only when the player switches realms mid-storm.
-            if (mix.HasDetail)
+            detailTimer -= Time.deltaTime;
+            if (detailTimer <= 0f)
             {
-                if (mix.DetailFollowsLightning)
+                detailTimer = 7f * (0.65f + (NextRand() + 1f) * 0.35f);
+                string key = "nature_bird";
+                if (session.Data != null)
                 {
-                    if (session.Data != null && RealmSoundscape.StrikeBegins(session.Data.clock - RealmSoundscape.ThunderLag, dim))
-                        PlaySfx(mix.Detail, 0.55f * AmbientGain * shelterScale, .92f, 1.04f);
+                    double dayFrac = ((session.Data.clock % 1440.0) + 1440.0) % 1440.0;
+                    bool isNight = dayFrac < 330.0 || dayFrac > 1170.0;
+                    key = isNight ? "nature_cricket" : "nature_bird";
                 }
-                else
-                {
-                    detailTimer -= Time.deltaTime;
-                    if (detailTimer <= 0f)
-                    {
-                        // +/-35% jitter keeps the cadence from sounding like a metronome.
-                        detailTimer = mix.DetailPeriod * (0.65f + (NextRand() + 1f) * 0.35f);
-                        string key = mix.Detail;
-                        if (key == "nature_bird" && dim == Dimension.Lestingia && session.Data != null)
-                        {
-                            // Overworld nature swaps voice by time of day instead of a second key.
-                            double dayFrac = ((session.Data.clock % 1440.0) + 1440.0) % 1440.0;
-                            bool isNight = dayFrac < 330.0 || dayFrac > 1170.0;
-                            key = isNight ? "nature_cricket" : "nature_bird";
-                        }
-                        PlaySfx(key, (dim == Dimension.Radia ? 0.28f : 0.34f) * AmbientGain * shelterScale, .90f, 1.14f);
-                    }
-                }
+                PlaySfx(key, 0.34f * AmbientGain * shelterScale, .90f, 1.14f);
             }
-            if (!mix.HasDetail) detailTimer = 0f;
         }
 
         void OnDestroy()

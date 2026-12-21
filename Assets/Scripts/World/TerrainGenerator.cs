@@ -5,7 +5,10 @@ using Unity.Mathematics;
 
 namespace LestingCraft.World
 {
-    // Pure integer hash + smooth value noise. Generation version 1 is part of the network protocol.
+    // Pure integer hash + smooth value noise. One natural world: biomes, relief,
+    // caves, water and vegetation only — no planets, dimensions, story sites or
+    // authored structures (removed in the foundation cleanup). Generation
+    // version 1 hash/noise and the Lestingia height field are unchanged.
     public static class TerrainGenerator
     {
         public const int Version = 1;
@@ -27,30 +30,20 @@ namespace LestingCraft.World
             return math.lerp(math.lerp(Unit(ix, 0, iz, seed), Unit(ix + 1, 0, iz, seed), tx),
                 math.lerp(Unit(ix, 0, iz + 1, seed), Unit(ix + 1, 0, iz + 1, seed), tx), tz);
         }
-        public static int Height(int x, int z, int seed, Dimension dimension)
+        public static int Height(int x, int z, int seed)
         {
-            if (dimension != Dimension.Lestingia) return PlanetTerrain.Column(x, z, seed, (PlanetBody)dimension).Height;
             float broad = Noise(x / 55f, z / 55f, seed), fine = Noise(x / 13f, z / 13f, seed ^ 731);
             return 30 + (int)(broad * 32 + fine * 9);
         }
-        public static bool Island(int x, int z, int seed, Dimension d) => true;
 
-        public static ushort Sample(int x, int y, int z, int seed, Dimension dimension)
+        public static ushort Sample(int x, int y, int z, int seed)
         {
             if (y < 0 || y >= ChunkData.SizeY) return BlockRegistry.AirId;
-            int height = Height(x, z, seed, dimension);
-            return SampleColumn(x, y, z, seed, dimension, height, Island(x, z, seed, dimension));
+            return SampleColumn(x, y, z, seed, Height(x, z, seed));
         }
 
-        public static ushort SampleColumn(int x, int y, int z, int seed, Dimension d, int height, bool island)
+        public static ushort SampleColumn(int x, int y, int z, int seed, int height)
         {
-            if (d != Dimension.Lestingia)
-            {
-                var col = PlanetTerrain.Column(x, z, seed, (PlanetBody)d);
-                col.Height = height;
-                return PlanetTerrain.Block(x, y, z, seed, col, (PlanetBody)d);
-            }
-            if (!island) return BlockRegistry.AirId;
             if (y < 0) return BlockRegistry.AirId;
             if (y == 0) return BlockRegistry.BedrockId;
             if (y > height)
@@ -70,11 +63,10 @@ namespace LestingCraft.World
             return Hash(x, y, z, seed) % 143 == 0 ? BlockRegistry.OreId : BlockRegistry.StoneId;
         }
 
-        public static ushort Expanded(ushort original, int x, int y, int z, int seed, Dimension d, int height, int contentVersion)
+        // Ore-lode and stone-band variants for the deep subsurface (content v2 look).
+        public static ushort Expanded(ushort original, int x, int y, int z, int seed, int height)
         {
-            if (contentVersion < 2) return original;
             uint region = Hash((int)math.floor(x / 8f), (int)math.floor(y / 6f), (int)math.floor(z / 8f), seed ^ 41011);
-            if (d != Dimension.Lestingia) return original;
             if (original == 2) { if (height <= 44 && y >= height - 2) return region % 2 == 0 ? (ushort)33 : (ushort)34; return original; }
             if (original == 6 && region % 4 == 0) return 32;
             if (original != 1 && original != 13) return original;
@@ -88,28 +80,10 @@ namespace LestingCraft.World
             return original;
         }
 
-        public static ushort SampleContent(int x, int y, int z, int seed, Dimension d, int contentVersion)
+        /// <summary>Full natural sampler: biome surface, caves, trees and ore lodes.</summary>
+        public static ushort SampleContent(int x, int y, int z, int seed)
         {
-            if (d == Dimension.Radia)
-            {
-                var surface = PlanetTerrain.Column(x, z, seed, PlanetBody.Radia);
-                return PlanetTerrain.Block(x, y, z, seed, surface, PlanetBody.Radia);
-            }
-            if (contentVersion >= 4 && d == Dimension.Lestingia &&
-                LestingCraft.Story.StoryWorld.TrySample(x, y, z, seed, out ushort placed, contentVersion))
-                return placed;
-            if (contentVersion >= 11 && d == Dimension.Lestingia &&
-                LestingCraft.World.KingdomPlan.TrySample(x, y, z, seed, out ushort crowned))
-                return crowned;
-            if (contentVersion >= 11 && d == Dimension.Lestingia &&
-                LestingCraft.World.RealmWondersPlan.TrySample(x, y, z, seed, out ushort wonder))
-                return wonder;
-            if (contentVersion >= 3 && d == Dimension.Lestingia)
-            {
-                ushort raw = contentVersion >= 7 ? BiomeGenerator.Sample(x, y, z, seed, contentVersion) : NatureGenerator.Sample(x, y, z, seed);
-                return contentVersion >= 5 ? ExpeditionGenerator.Sample(x, y, z, seed, raw, contentVersion) : raw;
-            }
-            return Expanded(Sample(x, y, z, seed, d), x, y, z, seed, d, Height(x, z, seed, d), contentVersion);
+            return BiomeGenerator.Sample(x, y, z, seed);
         }
 
         private static ushort Tree(int x, int y, int z, int seed)
@@ -121,7 +95,7 @@ namespace LestingCraft.World
                     uint hash = Hash(cx, 0, cz, seed ^ 500);
                     if (hash % 4 != 0) continue;
                     int ax = cx * 8 + 2 + (int)(hash % 4), az = cz * 8 + 2 + (int)((hash >> 4) % 4);
-                    int h = Height(ax, az, seed, Dimension.Lestingia);
+                    int h = Height(ax, az, seed);
                     if (h <= 41 || h >= 62) continue;
                     int dy = y - h, dx = math.abs(x - ax), dz = math.abs(z - az);
                     if (dx == 0 && dz == 0 && dy >= 1 && dy <= 5) return BlockRegistry.WoodId;
@@ -134,48 +108,17 @@ namespace LestingCraft.World
     [BurstCompile]
     public struct GenerateChunkJob : IJobParallelFor
     {
-        public int OriginX, OriginZ, Seed, ContentVersion;
-        public Dimension Dimension;
+        public int OriginX, OriginZ, Seed;
         [NativeDisableParallelForRestriction] public NativeArray<ushort> Blocks;
         public void Execute(int column)
         {
             int x = column % ChunkData.SizeX, z = column / ChunkData.SizeX;
             int wx = OriginX + x, wz = OriginZ + z;
-            if (Dimension != Dimension.Lestingia)
-            {
-                var surface = PlanetTerrain.Column(wx, wz, Seed, (PlanetBody)Dimension);
-                for (int y = 0; y < ChunkData.SizeY; y++)
-                    Blocks[ChunkData.IndexOf(x, y, z)] = PlanetTerrain.Block(wx, y, wz, Seed, surface, (PlanetBody)Dimension);
-                return;
-            }
-            int h = TerrainGenerator.Height(wx, wz, Seed, Dimension);
-            if (ContentVersion >= 3 && Dimension == Dimension.Lestingia)
-            {
-                var trees = ContentVersion >= 7 ? BiomeGenerator.Trees(wx, wz, Seed, h, ContentVersion) : NatureGenerator.Trees(wx, wz, Seed, h);
-                var biome = ContentVersion >= 7 ? BiomeGenerator.At(wx, wz, Seed, ContentVersion) : BiomeKind.MixedForest;
-                var extra = ContentVersion >= 5 ? ExpeditionGenerator.At(wx, wz, Seed, ContentVersion) : default(ExpeditionGenerator.Column);
-                var wonders = ContentVersion >= 11 ? RealmWondersPlan.PrepareColumn(wx, wz, Seed, h, extra.Surface) : default(RealmWondersPlan.ColumnPlan);
-                for (int y = 0; y < ChunkData.SizeY; y++)
-                    Blocks[ChunkData.IndexOf(x, y, z)] = ContentVersion >= 4 &&
-                        LestingCraft.Story.StoryWorld.TrySample(wx, y, wz, Seed, out ushort placed, ContentVersion)
-                        ? placed
-                        : ContentVersion >= 11 &&
-                            LestingCraft.World.KingdomPlan.TrySample(wx, y, wz, Seed, out ushort crowned)
-                            ? crowned
-                        : ContentVersion >= 11 &&
-                            wonders.TrySampleY(wx, y, wz, Seed, out ushort wonder)
-                            ? wonder
-                        : ContentVersion >= 5
-                            ? extra.Apply(ContentVersion >= 7 ? BiomeGenerator.Column(wx, y, wz, Seed, h, trees, biome) : NatureGenerator.Column(wx, y, wz, Seed, h, trees), y, Seed, ContentVersion)
-                            : NatureGenerator.Column(wx, y, wz, Seed, h, trees);
-                return;
-            }
-            bool island = TerrainGenerator.Island(wx, wz, Seed, Dimension);
+            int h = TerrainGenerator.Height(wx, wz, Seed);
+            var trees = BiomeGenerator.Trees(wx, wz, Seed, h);
+            var biome = BiomeGenerator.At(wx, wz, Seed);
             for (int y = 0; y < ChunkData.SizeY; y++)
-            {
-                ushort block = TerrainGenerator.SampleColumn(wx, y, wz, Seed, Dimension, h, island);
-                Blocks[ChunkData.IndexOf(x, y, z)] = TerrainGenerator.Expanded(block, wx, y, wz, Seed, Dimension, h, ContentVersion);
-            }
+                Blocks[ChunkData.IndexOf(x, y, z)] = BiomeGenerator.Column(wx, y, wz, Seed, h, trees, biome);
         }
     }
 }

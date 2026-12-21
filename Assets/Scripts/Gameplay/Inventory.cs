@@ -39,8 +39,6 @@ namespace LestingCraft.Gameplay
             all[135]=new ItemDefinition(135,"Сырое мясо",32,food:4);all[136]=new ItemDefinition(136,"Сырая шкура");all[138]=new ItemDefinition(138,"Жареное мясо",32,food:28);all[139]=new ItemDefinition(139,"Кожа");
             string[] minerals={"Железный слиток","Медный слиток","Золотой слиток","Серебряный слиток","Оловянный слиток","Кварц","Сера","Уголь"};for(int i=0;i<8;i++)all[140+i]=new ItemDefinition(140+i,minerals[i]);
             all[Planks]=new ItemDefinition(Planks,"Доски",block:18);all[Stick]=new ItemDefinition(Stick,"Палки");all[Fiber]=new ItemDefinition(Fiber,"Волокно");
-            all[FuelChain.CrudeOil]=new ItemDefinition(FuelChain.CrudeOil,"Сырая нефть");all[FuelChain.Gasoline]=new ItemDefinition(FuelChain.Gasoline,"Бензин");all[FuelChain.Diesel]=new ItemDefinition(FuelChain.Diesel,"Дизель");all[FuelChain.Kerosene]=new ItemDefinition(FuelChain.Kerosene,"Керосин");
-            all[FuelChain.LiquidOxygen]=new ItemDefinition(FuelChain.LiquidOxygen,"Жидкий кислород");all[FuelChain.RocketFuel]=new ItemDefinition(FuelChain.RocketFuel,"Ракетное топливо");all[FuelChain.Residue]=new ItemDefinition(FuelChain.Residue,"Гудрон");all[FuelChain.CompressedAir]=new ItemDefinition(FuelChain.CompressedAir,"Сжатый воздух");
             all[UraniumRod]=new ItemDefinition(UraniumRod,"Урановый стержень ТВЭЛ");
             all[CherenkovCore]=new ItemDefinition(CherenkovCore,"Ядро Черенкова");
             all[ElectricLocomotive]=new ItemDefinition(ElectricLocomotive,"Электровоз «ЭР-Воксель»",1);
@@ -48,7 +46,7 @@ namespace LestingCraft.Gameplay
             all[IndustrialRobot]=new ItemDefinition(IndustrialRobot,"Робот-автоматон «Титан-М»",1);
             all[Dosimeter]=new ItemDefinition(Dosimeter,"Дозиметр «Припять»",1);
             all[BoneMeal]=new ItemDefinition(BoneMeal,"Костная мука");
-            // STRICTLY SECRET WARHEAD: never exposed in CatalogIds, CreativeCatalog, recipes, drops or trades — ONLY /give 666!
+            // The Thermonuke item (666) is kept out of CatalogIds.
             all[ThermonukeId]=new ItemDefinition(ThermonukeId,"Объект 666 · Термоядерная боеголовка",1);
         }
         // Public catalog must equal ItemArtwork.AllIds and strictly exclude secret ThermonukeId (666).

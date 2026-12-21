@@ -9,26 +9,26 @@ namespace LestingCraft.Tests
     {
         [Test] public void MiddayIsBrighterThanMoonlitNight()
         {
-            var noon=AtmosphereLighting.At(600,Dimension.Lestingia,.28f,0);var night=AtmosphereLighting.At(0,Dimension.Lestingia,.28f,0);
+            var noon=AtmosphereLighting.At(600,.28f,0);var night=AtmosphereLighting.At(0,.28f,0);
             Assert.Greater(noon.DirectIntensity,night.DirectIntensity*5);Assert.Greater(noon.Daylight,.99f);Assert.Less(night.Daylight,.01f);
             Assert.IsFalse(noon.MoonIsPrimary);Assert.IsTrue(night.MoonIsPrimary);Assert.Greater(night.MoonDirection.y,0);
         }
         [Test] public void LightingLoopsWithoutADayBoundaryJump()
         {
-            var a=AtmosphereLighting.At(0,Dimension.Lestingia,.5f,.2f);var b=AtmosphereLighting.At(1200,Dimension.Lestingia,.5f,.2f);
+            var a=AtmosphereLighting.At(0,.5f,.2f);var b=AtmosphereLighting.At(1200,.5f,.2f);
             Assert.Less(Vector3.Distance(a.SunDirection,b.SunDirection),.00001f);Assert.AreEqual(a.Zenith,b.Zenith);Assert.AreEqual(a.DirectIntensity,b.DirectIntensity);
         }
         [Test] public void SunriseIsWarmerThanMidday()
         {
-            var dawn=AtmosphereLighting.At(310,Dimension.Lestingia,.28f,0);var noon=AtmosphereLighting.At(600,Dimension.Lestingia,.28f,0);
+            var dawn=AtmosphereLighting.At(310,.28f,0);var noon=AtmosphereLighting.At(600,.28f,0);
             Assert.Less(dawn.SunColor.b/dawn.SunColor.r,noon.SunColor.b/noon.SunColor.r);
         }
         [Test] public void StormReducesDirectLight()
-        {Assert.Less(AtmosphereLighting.At(600,Dimension.Lestingia,.9f,1).DirectIntensity,AtmosphereLighting.At(600,Dimension.Lestingia,.28f,0).DirectIntensity);}
+        {Assert.Less(AtmosphereLighting.At(600,.9f,1).DirectIntensity,AtmosphereLighting.At(600,.28f,0).DirectIntensity);}
         [TestCase(-1200)] [TestCase(0)] [TestCase(300)] [TestCase(1200000)]
         public void LightDirectionsAreUnitAndOpposite(double clock)
         {
-            var frame=AtmosphereLighting.At(clock,Dimension.Lestingia,0,0);
+            var frame=AtmosphereLighting.At(clock,0,0);
             Assert.AreEqual(1,frame.SunDirection.magnitude,.0001f);Assert.Less((frame.MoonDirection+frame.SunDirection).sqrMagnitude,.0001f);
         }
         static ChunkData Meadow()

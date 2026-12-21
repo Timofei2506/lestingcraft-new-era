@@ -55,15 +55,12 @@ namespace LestingCraft.World
         }
 
         static int Div(int a, int b) => a >= 0 ? a / b : (a - b + 1) / b;
-        static bool Reserved(int x, int z) => x >= -110 && x <= 270 && z >= -190 && z <= 158;
 
-        // Preserves exact 6-biome Voronoi output for contentVersion <= 7, and unlocks all 12 biomes for contentVersion >= 8!
-        public static BiomeKind At(int x, int z, int seed) => At(x, z, seed, 7);
-
-        public static BiomeKind At(int x, int z, int seed, int contentVersion)
+        // One natural world: the full 12-biome Voronoi table everywhere (the old
+        // spawn reservation that forced MixedForest around authored structures is gone).
+        public static BiomeKind At(int x, int z, int seed)
         {
-            if (Reserved(x, z)) return BiomeKind.MixedForest;
-            int count = contentVersion >= 8 ? 12 : 6;
+            const int count = 12;
             int cx = Div(x, 160), cz = Div(z, 160), best = int.MaxValue;
             BiomeKind kind = BiomeKind.MixedForest;
             for (int dz = -1; dz <= 1; dz++)
@@ -98,11 +95,8 @@ namespace LestingCraft.World
             }
         }
 
-        public static TreeColumn Trees(int x, int z, int seed, int ground) => Trees(x, z, seed, ground, 7);
-
-        public static TreeColumn Trees(int x, int z, int seed, int ground, int contentVersion)
+        public static TreeColumn Trees(int x, int z, int seed, int ground)
         {
-            if (Reserved(x, z)) return NatureGenerator.Trees(x, z, seed, ground);
             ulong wood = 0, leaf = 0;
             int cx = Div(x, 8), cz = Div(z, 8);
             for (int dz = -1; dz <= 1; dz++)
@@ -111,10 +105,10 @@ namespace LestingCraft.World
                     int a = cx + dx, b = cz + dz;
                     uint t = TerrainGenerator.Hash(a, 0, b, seed ^ 62113);
                     int ax = a * 8 + 1 + (int)(t % 6), az = b * 8 + 1 + (int)((t >> 8) % 6);
-                    BiomeKind kind = At(ax, az, seed, contentVersion);
+                    BiomeKind kind = At(ax, az, seed);
                     int density = TreeDensity(kind);
                     if ((t >> 16) % 1000 >= (uint)density) continue;
-                    int top = TerrainGenerator.Height(ax, az, seed, Dimension.Lestingia);
+                    int top = TerrainGenerator.Height(ax, az, seed);
                     if (top <= 42 || top >= 67 || NatureGenerator.Entrance(ax, top, az, seed)) continue;
                     bool pine = kind == BiomeKind.Taiga || kind == BiomeKind.LavenderHighlands;
                     int tall = pine ? 12 + (int)(t % 6) :
@@ -153,12 +147,11 @@ namespace LestingCraft.World
 
         public static ushort Column(int x, int y, int z, int seed, int h, TreeColumn trees)
         {
-            return Column(x, y, z, seed, h, trees, At(x, z, seed, 7));
+            return Column(x, y, z, seed, h, trees, At(x, z, seed));
         }
 
         public static ushort Column(int x, int y, int z, int seed, int h, TreeColumn trees, BiomeKind kind)
         {
-            if (Reserved(x, z)) return NatureGenerator.Column(x, y, z, seed, h, trees);
             if (y < 0 || y >= ChunkData.SizeY) return 0;
             if (y == 0) return 9;
             if (y > h)
@@ -217,13 +210,10 @@ namespace LestingCraft.World
             return NatureGenerator.Column(x, y, z, seed, h, trees);
         }
 
-        public static ushort Sample(int x, int y, int z, int seed) => Sample(x, y, z, seed, 7);
-
-        public static ushort Sample(int x, int y, int z, int seed, int contentVersion)
+        public static ushort Sample(int x, int y, int z, int seed)
         {
-            if (Reserved(x, z)) return NatureGenerator.Sample(x, y, z, seed);
-            int h = TerrainGenerator.Height(x, z, seed, Dimension.Lestingia);
-            return Column(x, y, z, seed, h, Trees(x, z, seed, h, contentVersion), At(x, z, seed, contentVersion));
+            int h = TerrainGenerator.Height(x, z, seed);
+            return Column(x, y, z, seed, h, Trees(x, z, seed, h), At(x, z, seed));
         }
     }
 }

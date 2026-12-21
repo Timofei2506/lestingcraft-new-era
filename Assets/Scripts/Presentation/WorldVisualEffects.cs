@@ -33,7 +33,6 @@ namespace LestingCraft.Presentation
         float nextMineSparkTime;
 
         public Transform TrackedCamera;
-        public Dimension ActiveDimension = Dimension.Lestingia;
         public float DayClock01 = 0.5f;
         public bool HoldingTorch;
 
@@ -327,23 +326,9 @@ namespace LestingCraft.Presentation
                 bool activeMotes = true;
                 Color moteColor = new Color(0.84f, 1f, 0.44f, 0.78f);
 
-                if (ActiveDimension == Dimension.Lestingia)
-                {
-                    activeMotes = isNight; // Fireflies at dusk & night in Overworld!
-                    moteColor = new Color(0.82f, 1f, 0.38f, 0.82f);
-                }
-                else if (ActiveDimension == Dimension.Radia)
-                    moteColor = new Color(0.22f, 0.88f, 1f, 0.75f);
-                else if (ActiveDimension == Dimension.Mercury || ActiveDimension == Dimension.Venus)
-                    moteColor = new Color(1f, 0.48f, 0.16f, 0.78f);
-                else if (ActiveDimension == Dimension.Europa || ActiveDimension == Dimension.Pluto)
-                    moteColor = new Color(0.82f, 0.94f, 1f, 0.70f);
-                else if (ActiveDimension == Dimension.Trappist1e || ActiveDimension == Dimension.Kepler452b)
-                    moteColor = new Color(0.45f, 1f, 0.78f, 0.75f);
-                else if (ActiveDimension == Dimension.AndromedaPrime || ActiveDimension == Dimension.Somnia || ActiveDimension == Dimension.Dream)
-                    moteColor = new Color(0.76f, 0.52f, 1f, 0.78f);
-                else
-                    activeMotes = false;
+                // Single natural world: fireflies at dusk & night.
+                activeMotes = isNight;
+                moteColor = new Color(0.82f, 1f, 0.38f, 0.82f);
 
                 var am = ambientMotes.main;
                 am.startColor = moteColor;

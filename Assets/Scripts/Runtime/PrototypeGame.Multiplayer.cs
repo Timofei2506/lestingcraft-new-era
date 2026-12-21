@@ -97,16 +97,11 @@ namespace LestingCraft.Runtime
         {
             if (busy) return;
             if (!world || !Session) { HostNewWorld(serverName, null); return; }
-            if (world.Dimension != Dimension.Lestingia)
-            {
-                Session.Notice = "Открыть для друзей можно только мир Лестингии — вернитесь на планету";
-                return;
-            }
             var local = world.ExportEdits();
             var keep = new List<SavedBlock>();
             if (local != null)
                 foreach (var edit in local)
-                    if (edit.realm == 0 && keep.Count < MaxUploadedEdits) keep.Add(edit);
+                    if (keep.Count < MaxUploadedEdits) keep.Add(edit);
             int seed = world.Seed, mode = (int)Session.Mode;
             string name = string.IsNullOrWhiteSpace(serverName) ? "Мир " + playerName : serverName;
             busy = true;
@@ -258,17 +253,10 @@ namespace LestingCraft.Runtime
                 HostNewLanWorld(serverName, selectedMode, Guid.NewGuid().GetHashCode(), maxPlayers, Fail);
                 return;
             }
-            if (world.Dimension != Dimension.Lestingia)
-            {
-                Session.Notice = "Открыть локальный мир по LAN можно на планете Лестингия — вернитесь через портал или шаттл";
-                return;
-            }
             var localEdits = world.ExportAllMergedEdits(Session.Data.blocks);
             int seed = world.Seed;
             int mode = (int)Session.Mode;
-            string hostNick = Accounts != null && Accounts.Logged && Accounts.Profile != null
-                ? Accounts.Profile.username
-                : LestingCraft.Presentation.ProfileAvatar.LocalNickname;
+            string hostNick = playerName;
             string title = string.IsNullOrWhiteSpace(serverName) ? ("Мир @" + hostNick) : serverName.Trim();
 
             var lan = LocalLanServer.StartOrReplace(title, hostNick, seed, mode, maxPlayers, localEdits);
@@ -295,9 +283,7 @@ namespace LestingCraft.Runtime
         public void HostNewLanWorld(string serverName, int mode, int seed, int maxPlayers, Action<string> failed)
         {
             if (busy) return;
-            string hostNick = Accounts != null && Accounts.Logged && Accounts.Profile != null
-                ? Accounts.Profile.username
-                : LestingCraft.Presentation.ProfileAvatar.LocalNickname;
+            string hostNick = playerName;
             string title = string.IsNullOrWhiteSpace(serverName) ? ("LAN Мир @" + hostNick) : serverName.Trim();
             var lan = LocalLanServer.StartOrReplace(title, hostNick, seed, mode, maxPlayers, null);
             if (lan == null)
