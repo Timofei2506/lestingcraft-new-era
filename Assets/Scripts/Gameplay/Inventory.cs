@@ -16,7 +16,7 @@ namespace LestingCraft.Gameplay
     public static class Items
     {
         public const int Torch=148,WoodPick=100,StonePick=101,Axe=102,Sword=103,Coat=104,Berries=110,Bread=111,Planks=120,Stick=121,Fiber=122,Charcoal=123,RoastedBerries=112,Grain=113,Dough=114,Workbench=16,Furnace=17;
-        public const int UraniumRod=190,CherenkovCore=191,ElectricLocomotive=192,QuadDrone=193,IndustrialRobot=194,Dosimeter=195,BoneMeal=196,ThermonukeId=666;
+        public const int ThermonukeId=666;
         static readonly Dictionary<int,ItemDefinition> all=new Dictionary<int,ItemDefinition>();
         static Items()
         {
@@ -39,13 +39,6 @@ namespace LestingCraft.Gameplay
             all[135]=new ItemDefinition(135,"Сырое мясо",32,food:4);all[136]=new ItemDefinition(136,"Сырая шкура");all[138]=new ItemDefinition(138,"Жареное мясо",32,food:28);all[139]=new ItemDefinition(139,"Кожа");
             string[] minerals={"Железный слиток","Медный слиток","Золотой слиток","Серебряный слиток","Оловянный слиток","Кварц","Сера","Уголь"};for(int i=0;i<8;i++)all[140+i]=new ItemDefinition(140+i,minerals[i]);
             all[Planks]=new ItemDefinition(Planks,"Доски",block:18);all[Stick]=new ItemDefinition(Stick,"Палки");all[Fiber]=new ItemDefinition(Fiber,"Волокно");
-            all[UraniumRod]=new ItemDefinition(UraniumRod,"Урановый стержень ТВЭЛ");
-            all[CherenkovCore]=new ItemDefinition(CherenkovCore,"Ядро Черенкова");
-            all[ElectricLocomotive]=new ItemDefinition(ElectricLocomotive,"Электровоз «ЭР-Воксель»",1);
-            all[QuadDrone]=new ItemDefinition(QuadDrone,"Инженерный квадрокоптер",1);
-            all[IndustrialRobot]=new ItemDefinition(IndustrialRobot,"Робот-автоматон «Титан-М»",1);
-            all[Dosimeter]=new ItemDefinition(Dosimeter,"Дозиметр «Припять»",1);
-            all[BoneMeal]=new ItemDefinition(BoneMeal,"Костная мука");
             // The Thermonuke item (666) is kept out of CatalogIds.
             all[ThermonukeId]=new ItemDefinition(ThermonukeId,"Объект 666 · Термоядерная боеголовка",1);
         }

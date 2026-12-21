@@ -16,8 +16,8 @@ for b,row in zip(blocks,rows):
  assert float(hardness)==b['hardness'] and (pick=='true')==b['pick'] and names[int(layer)]==surface
 catalog=load_catalog(R)
 row_ids={int(r[0]) for r in rows}
-expected=set(range(1,18))|row_ids|set(range(100,109))|set(range(110,115))|set(range(120,124))|set(range(130,133))|{135,136,138,139,140,141,142,143,144,145,146,147,148}|set(range(149,166))|set(range(190,197))|{666}
-assert len(expected)==141 and {m['id'] for m in catalog['models']}==expected, f"catalog models {len(catalog['models'])} != expected {len(expected)}"
+expected=set(range(1,18))|row_ids|set(range(100,109))|set(range(110,115))|set(range(120,124))|set(range(130,133))|{135,136,138,139,140,141,142,143,144,145,146,147,148}|set(range(149,166))|{666}
+assert len(expected)==134 and {m['id'] for m in catalog['models']}==expected, f"catalog models {len(catalog['models'])} != expected {len(expected)}"
 assert len(catalog['colors'])==len(catalog['layers']) and all(0<=x<len(names) for x in catalog['layers'])
 for m in catalog['models']:
  assert len(m['cells'])%4==0 and len(m['cells'])>(400 if m['id']==165 else 900)

@@ -83,6 +83,6 @@ namespace LestingCraft.Gameplay
   /// <summary>Sparse lookup; Id==0 means &quot;not an expanded block&quot;.</summary>
   public static ExpandedBlock Lookup(int id)=>id>=0&&id<=MaxBlock?ById[id]:default(ExpandedBlock);
   public static bool NeedsPick(int id)=>id==1||id>=10&&id<=13||id==17||Has(id)&&ById[id].Pick;
-  public static int Smelt(int id)=>id==70?190:id>=20&&id<=26?140+id-20:id==6?44:id==33?39:id==135?138:0;
+  public static int Smelt(int id)=>id==70?71:id>=20&&id<=26?140+id-20:id==6?44:id==33?39:id==135?138:0;
  }
 }
