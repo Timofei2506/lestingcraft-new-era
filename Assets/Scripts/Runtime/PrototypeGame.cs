@@ -47,7 +47,6 @@ namespace LestingCraft.Runtime
         public bool Online => online;
         public string LocalPeerId => selfId;
         public bool IsSurfacePreview => false;
-        public bool StoryLocked => false;
         public bool HasSave => LocalSave.Exists;
         public int SelectedMode { get => selectedMode; set => selectedMode = Mathf.Clamp(value, 0, 2); }
         public bool InLobby { get; private set; }
@@ -56,9 +55,9 @@ namespace LestingCraft.Runtime
         public int LobbyRevision { get; private set; }
         public NetPlayer[] LobbyPlayers { get; private set; } = Array.Empty<NetPlayer>();
 
-        // Generic room-client send. The name is historical (it used to carry story
-        // packets); the wire protocol itself is unchanged for the kept packet types.
-        public void SendStory(NetPacket p) { if (client && client.Connected) client.Send(p); }
+        // Generic room-client send for every kept packet type; the wire protocol
+        // is unchanged (the historical story-era name was misleading).
+        public void SendPacket(NetPacket p) { if (client && client.Connected) client.Send(p); }
         public void SendAnimalHit(string animal, int weapon, int requestId) { if (client && client.Connected) client.Send(new NetPacket { type = "animal_hit", animal = animal, weapon = weapon, requestId = requestId }); }
         public void SendSave(PlayerSave save, bool force = false)
         {

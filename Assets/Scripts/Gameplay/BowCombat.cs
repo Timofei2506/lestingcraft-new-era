@@ -9,7 +9,7 @@ namespace LestingCraft.Gameplay
    var s=Session;if(!s||!s.CanInteract||Time.time<nextShot)return;
    if(!s.Creative&&!s.Inventory.Remove(165,1)){s.Notice="Для лука нужны стрелы";return;}nextShot=Time.time+1.3f/s.Vitals.body.Dexterity;if(!s.Creative)s.Inventory.WearTool();
    GameAudio.PlayBowShot();
-   int id=s.Animals.NewArrowShot();if(s.Game.Online)s.Game.SendStory(new NetPacket{type="arrow_shot",requestId=id});
+   int id=s.Animals.NewArrowShot();if(s.Game.Online)s.Game.SendPacket(new NetPacket{type="arrow_shot",requestId=id});
    var root=new GameObject("Выпущенная воксельная стрела",typeof(MeshFilter),typeof(MeshRenderer));root.transform.SetParent(s.World.transform,false);root.transform.position=s.Player.Camera.transform.position+s.Player.Camera.transform.forward*.2f;root.transform.localScale=Vector3.one*.85f;root.GetComponent<MeshFilter>().sharedMesh=VoxelItemModels.MeshFor(165);root.GetComponent<MeshRenderer>().sharedMaterial=Resources.Load<Material>("Generated/VoxelObjects");var flight=root.AddComponent<ArrowFlight>();flight.Session=s;flight.RequestId=id;flight.Velocity=s.Player.Camera.transform.forward*38;
   }
  }
