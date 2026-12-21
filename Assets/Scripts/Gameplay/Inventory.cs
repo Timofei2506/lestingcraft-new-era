@@ -49,7 +49,7 @@ namespace LestingCraft.Gameplay
             // The Thermonuke item (666) is kept out of CatalogIds.
             all[ThermonukeId]=new ItemDefinition(ThermonukeId,"Объект 666 · Термоядерная боеголовка",1);
         }
-        // Public catalog must equal ItemArtwork.AllIds and strictly exclude secret ThermonukeId (666).
+        // Public catalog drives the editor icon bake and strictly excludes secret ThermonukeId (666).
         public static int[] CatalogIds{get{var ids=new List<int>(all.Count);foreach(int k in all.Keys)if(k!=ThermonukeId)ids.Add(k);ids.Sort();return ids.ToArray();}}
         public static bool Exists(int id)=>all.ContainsKey(id);
         public static ItemDefinition Get(int id)=>all.TryGetValue(id,out var item)?item:default;
