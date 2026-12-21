@@ -64,7 +64,7 @@ Shader "LestingCraft/AtmosphericSky"
                 float3 shifted = p + _CloudOffset.xyz;
                 float2 rotated = mul(float2x2(.848, -.530, .530, .848), shifted.xz);
                 float3 uv = float3(rotated.x, hLocal * .82, rotated.y) * .0028;
-                float base = SAMPLE_TEXTURE3D(_CloudNoise, sampler_CloudNoise, uv).r;
+                float base = SAMPLE_TEXTURE3D_LOD(_CloudNoise, sampler_CloudNoise, uv, 0).r;
                 float threshold = .62 - _CloudCoverage * .30;
                 if (base < threshold - .08) return 0;
 
@@ -75,10 +75,10 @@ Shader "LestingCraft/AtmosphericSky"
                     float fineWeight = 1.0 - smoothstep(1800.0, 4200.0, along);
                     float microWeight = 1.0 - smoothstep(900.0, 2200.0, along);
                     float fine = fineWeight > .01
-                        ? SAMPLE_TEXTURE3D(_CloudNoise, sampler_CloudNoise, uv * 2.53 + float3(.49, .13, .67)).r
+                        ? SAMPLE_TEXTURE3D_LOD(_CloudNoise, sampler_CloudNoise, uv * 2.53 + float3(.49, .13, .67), 0).r
                         : base;
                     float micro = microWeight > .01
-                        ? SAMPLE_TEXTURE3D(_CloudNoise, sampler_CloudNoise, uv * 5.17 + float3(.81, .22, .91)).r
+                        ? SAMPLE_TEXTURE3D_LOD(_CloudNoise, sampler_CloudNoise, uv * 5.17 + float3(.81, .22, .91), 0).r
                         : fine;
                     float fMix = .22 * fineWeight;
                     float mMix = .09 * microWeight;
@@ -142,19 +142,18 @@ Shader "LestingCraft/AtmosphericSky"
             half3 Lightning(float3 ray)
             {
                 float strike = pow(saturate(sin(_LCSkyParams.x * 1.35 + _LCSkyParams.w) * .5 + .5), 14.0);
-                if (strike < .01) return 0;
                 float2 uv = float2(ray.x, ray.z) / max(.10, ray.y + .22);
                 float2 cell = floor(uv * 3.0 + _LCSkyParams.w);
                 float bolt = 0;
                 for (int k = 0; k < 3; k++)
                 {
-                    float2 c = cell + float2(k * 3.7, k * -5.1);
+                    float2 c = cell + float2(float(k) * 3.7, float(k) * -5.1);
                     float h = Hash21(c);
-                    if (h > .58) continue;
+                    float gate = 1.0 - step(.58, h);
                     float2 centre = float2(h, frac(h * 7.13)) * 2.0 - 1.0;
                     float2 d = uv - centre;
                     float line = saturate(1.0 - abs(d.x * 1.4 + d.y * .22) * 46.0);
-                    bolt += line * (1.0 - saturate(abs(d.y) * 1.4));
+                    bolt += gate * line * (1.0 - saturate(abs(d.y) * 1.4));
                 }
                 half3 cold = lerp(half3(.82, .90, 1.0), _LCSkyTint.rgb + .55, .35);
                 return cold * bolt * strike * _LCSkyStrength * 1.7 * max(.35, _LCStormFlash);
