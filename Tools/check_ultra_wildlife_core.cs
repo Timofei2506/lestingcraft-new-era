@@ -50,7 +50,7 @@ class CheckUltraWildlifeCore
         for (int sIdx = 0; sIdx < substrates.Length && foundSpecies.Count < 12; sIdx++)
         {
             int sub = substrates[sIdx];
-            var sim = new WildlifeSimulation(2506 + sIdx * 977, null, 7);
+            var sim = new WildlifeSimulation(2506 + sIdx * 977, null);
             sim.SurfaceAt = (x, z) => sub;
             for (int ring = -600; ring <= 600 && foundSpecies.Count < 12; ring += 48)
             {
