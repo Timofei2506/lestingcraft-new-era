@@ -6,7 +6,7 @@ const response=await fetch(endpoint+'/api/rooms',{method:'POST',headers:{'Conten
 assert.equal(response.status,201);const {code}=await response.json();assert.equal(code.length,32);
 const wsUrl=endpoint.replace(/^http/,'ws')+`/api/rooms/${code}/ws`;
 function connect(name) {
- const ws=new WebSocket(wsUrl+'?name='+name),queue=[],waiters=[];
+ const ws=new WebSocket(wsUrl+'?name='+name+'&clientRules=17'),queue=[],waiters=[];
  ws.on('message',raw=>{const p=JSON.parse(raw),i=waiters.findIndex(w=>w.type===p.type);if(i>=0){const[w]=waiters.splice(i,1);clearTimeout(w.timer);w.resolve(p);}else queue.push(p);});ws.on('error',()=>{});
  function next(type){const i=queue.findIndex(p=>p.type===type);if(i>=0)return Promise.resolve(queue.splice(i,1)[0]);return new Promise((resolve,reject)=>{waiters.push({type,resolve,reject,timer:setTimeout(()=>reject(new Error('Timeout waiting for '+type)),10000)});});}
  return {ws,next};

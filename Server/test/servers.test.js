@@ -19,7 +19,7 @@ test('server names are printable, single spaced and bounded', () => {
 test('published servers carry the world identity a client needs', () => {
   const room=config({seed:-77,mode:2});
   const record=serverRecord(room,'Мой мир',1792847000000,room.ownerKey);
-  assert.deepEqual(record,{name:'Мой мир',mode:2,seed:-77,dimension:0,rulesVersion:14,contentVersion:9,createdAt:1792847000000,owner:room.ownerKey});
+  assert.deepEqual(record,{name:'Мой мир',mode:2,seed:-77,dimension:0,rulesVersion:14,contentVersion:8,createdAt:1792847000000,owner:room.ownerKey});
   const listed=publicServer('a'.repeat(32),record,{players:3,maxPlayers:8,started:true});
   assert.equal(listed.name,'Мой мир');
   assert.equal(listed.players,3);

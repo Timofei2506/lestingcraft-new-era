@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';import WebSocket from 'ws';
 const endpoint=process.env.TEST_ENDPOINT||'http://127.0.0.1:8787';
 function connect(code,name,key){
- const ws=new WebSocket(endpoint.replace(/^http/,'ws')+`/api/rooms/${code}/ws?name=${name}&key=${key}`),queue=[],waiters=[];
+ const ws=new WebSocket(endpoint.replace(/^http/,'ws')+`/api/rooms/${code}/ws?name=${name}&key=${key}&clientRules=2`),queue=[],waiters=[];
  ws.on('message',raw=>{let packet=JSON.parse(raw),i=waiters.findIndex(w=>w.type===packet.type);if(i<0)queue.push(packet);else{const [w]=waiters.splice(i,1);clearTimeout(w.timer);w.resolve(packet);}});ws.on('error',()=>{});
  return {ws,next(type){let i=queue.findIndex(p=>p.type===type);if(i>=0)return Promise.resolve(queue.splice(i,1)[0]);return new Promise((resolve,reject)=>waiters.push({type,resolve,timer:setTimeout(()=>reject(Error('Timeout '+type)),10000)}));},close(){if(ws.readyState===WebSocket.CLOSED)return Promise.resolve();return new Promise(resolve=>{const timer=setTimeout(()=>ws.terminate(),3000);ws.once('close',()=>{clearTimeout(timer);resolve();});ws.close();});}};
 }

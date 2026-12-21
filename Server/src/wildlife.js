@@ -1,24 +1,15 @@
 // Server-authoritative wildlife. No timers, external services or paid storage.
 // Only position heartbeats advance AI; both populations and active work are bounded.
-import {site} from './story-world.js';
-import {sampleLegacy, height, hash} from './terrain-legacy.js';
+import {height, hash} from './terrain-legacy.js';
 import {weapon, weapons} from './weapons.js';
-import {sampleExpedition} from './terrain-expedition.js';
 import {sampleBiomes} from './terrain-biomes.js';
 import {sampleNature} from './terrain-nature.js';
 export {f, hash, height} from './terrain-legacy.js';
 
-export function sample(x, y, z, seed, edits, contentVersion = 2) {
+export function sample(x, y, z, seed, edits) {
     const edit = edits.get(`${x},${y},${z}`);
     if (edit) return edit.block;
-    if (contentVersion >= 4) {
-        const placed = site(x, y, z, seed, contentVersion);
-        if (placed !== null) return placed;
-    }
-    const raw = contentVersion >= 7 ? sampleBiomes(x, y, z, seed, contentVersion)
-        : contentVersion >= 3 ? sampleNature(x, y, z, seed)
-        : sampleLegacy(x, y, z, seed, edits);
-    return contentVersion >= 5 ? sampleExpedition(x, y, z, seed, raw, contentVersion) : raw;
+    return sampleBiomes(x, y, z, seed, 8);
 }
 
 // Indices 0..29 are the historical species and must keep their order and values.
@@ -40,14 +31,6 @@ const WALK = [.65, .75, .65, 1.15, .65, 1.25, .55, .9, 1.05, .55, .5, 2.8, 2.4, 
     1.55, 1.05, 2.85, 1.15];
 const RUN = [3.8, 4.2, 3.8, 4.6, 3.3, 4.8, 3.4, 3.6, 4.4, 2.1, 2.7, 4.5, 4.1, 2.4, 3.5, 3.6, 1.2, 3.9, 2.8, 4.6, 5.4, 4.2, 5.1, 5.5, 3.9, 4.9, 4.4, 5.6, 4.6, 4.8,
     3.4, 3.9, 5.2, 2.2, 3.2, 3.0, 4.4, 4.2, 3.6, 2.9, 5.8, 3.8, 5.4, 4.5, 4.2, 4.6, 5.2, 4.8];
-const HABITATS = [
-    [0, 0, 1, 1, 5, 6, 6, 11],
-    [0, 0, 1, 2, 2, 3, 4, 5, 8, 11],
-    [0, 1, 3, 3, 4, 4, 6, 8, 11],
-    [1, 1, 5, 5, 7, 11],
-    [2, 2, 9, 9, 9, 10, 10, 10, 11],
-    [1, 3, 7, 7, 7, 8, 11, 11]
-];
 const HABITATS_V8 = [
     [0, 1, 5, 6, 11, 12, 16, 18],
     [0, 1, 2, 3, 4, 5, 8, 11, 12, 17],
@@ -69,25 +52,15 @@ const HABITATS_V10 = HABITATS_V8.map((pool, i) => {
         [34, 36, 31, 39]
     ][i] || [];
     return [...pool, ...extra];
-}).concat([[35, 37, 38]]);
+}).slice(0, 6);
 const NOCTURNAL = new Set([30, 31, 32, 33, 37, 39]);
-// 42:PrismLynx 43:GeodeLeviathan 44:EmberWisp 45:StormRaptor 46:SporeStag 47:VoidWraith
-// Must match WildlifeSimulation.FrontierSpecies.
-const FRONTIER = [
-    [42, 42, 31, 30, 19],
-    [35, 36, 34, 44, 44, 25],
-    [43, 43, 16, 18, 19, 21],
-    [45, 45, 26, 11, 27],
-    [46, 46, 32, 10, 31, 2],
-    [47, 47, 29, 28, 19]
-];
 // Frontier deep realms are only spawned client-side from authored samplers, so the server keeps
 // their pools for validation and save round-trips rather than generating them.
-const FLYING = new Set([11, 12, 19, 23, 27, 33, 36, 38, 40, 41, 44, 47]);
-const SPECIES_LIMIT = contentVersion => contentVersion >= 12 ? 48 : contentVersion >= 10 ? 40 : contentVersion >= 9 ? 30 : contentVersion >= 8 ? 20 : contentVersion >= 7 ? 12 : 3;
+const FLYING = new Set([11, 12, 19, 23, 27, 33, 36, 38, 40, 41]);
+const SPECIES_LIMIT = () => 42;
 const EMPTY_EDITS = new Map();
 const solid = id => id > 0 && id !== 7 && id !== 8;
-const index = s => Number.isInteger(s) && s >= 0 && s < 48 ? s : 2;
+const index = s => Number.isInteger(s) && s >= 0 && s < 42 ? s : 2;
 const flyingSpecies = s => FLYING.has(s);
 const health = s => HEALTH[index(s)];
 export const animalHeight = s => HEIGHT[index(s)];
@@ -102,7 +75,6 @@ const snapshot = a => ({
 // Must match WildlifeSimulation.Habitat. Substrate is sampled from the actual
 // biome-authored world, including edits. Meadow and forest share grassy ground.
 export function wildlifeHabitat(surface, x, z, seed) {
-    if (surface === 79 || surface === 80 || surface === 81 || surface === 82 || surface === 84 || surface === 88) return 6;
     if (surface === 33 || surface === 34 || surface === 7 || surface === 61) return 4;
     if (surface === 6 || surface === 43 || surface === 62) return 3;
     if (surface === 27 || surface === 32 || surface === 1 || surface === 10 || surface === 31 || surface === 64 || surface === 65) return 5;
@@ -194,7 +166,7 @@ export class Fauna {
         const natural = height(Math.floor(x), Math.floor(z), this.seed) + 1;
         const hi = previous < 0 ? natural + 1 : Math.floor(previous) + 1;
         const lo = previous < 0 ? natural - 2 : Math.floor(previous) - 1;
-        const extent = this.contentVersion >= 4 ? 384 : 64;
+        const extent = 384;
         for (let y = hi; y >= lo; y--) {
             let valid = true, supported = false;
             for (let k = 0; k < 5 && valid; k++) {
@@ -208,10 +180,7 @@ export class Fauna {
                 if (!support && (previous < 0 || below === 7 || below === 8 || !solid(this.block(ax, y - 2, az)))) {
                     valid = false; break;
                 }
-                if (previous < 0 && ![3, 2, 14].includes(below) &&
-                    !(this.contentVersion >= 7 && [1, 6, 27, 32, 33, 34, 43].includes(below)) &&
-                    !(this.contentVersion >= 8 && [10, 29, 60, 61, 62, 63, 64, 65].includes(below)) &&
-                    !(this.contentVersion >= 9 && [79, 80, 81, 82, 84, 88].includes(below))) {
+                if (previous < 0 && ![3, 2, 14, 1, 6, 27, 32, 33, 34, 43, 10, 29, 60, 61, 62, 63, 64, 65].includes(below)) {
                     valid = false; break;
                 }
                 for (let cy = y; cy < Math.ceil(y + h); cy++) {
@@ -232,7 +201,7 @@ export class Fauna {
 
     spawn(p, night = false) {
         if (p.alive === false || !finite(p.x) || !finite(p.z)) return;
-        const abundantV8 = this.contentVersion >= 8;
+        const abundantV8 = true;
         const cellSize = abundantV8 ? 18 : 24;
         const radiusCells = abundantV8 ? 3 : 2;
         const maxTotal = abundantV8 ? 384 : 256;
@@ -249,18 +218,18 @@ export class Fauna {
                 if (d < (abundantV8 ? 100 : 144) || d > (abundantV8 ? 5625 : 3600)) continue;
                 this.sites.add(key);
                 if (abundantV8 ? (h % 6 === 0) : (h % 2)) continue;
-                let species = (h >>> 16) % 3;
-                if (this.contentVersion >= 7) {
+                let species;
+                {
                     const ix = Math.floor(x), iz = Math.floor(z);
                     const surface = this.block(ix, height(ix, iz, this.seed), iz);
-                    const pool = this.contentVersion >= 10 ? HABITATS_V10 : this.contentVersion >= 8 ? HABITATS_V8 : HABITATS;
+                    const pool = HABITATS_V10;
                     const choices = pool[wildlifeHabitat(surface, ix, iz, this.seed)];
                     let slot = (h >>> 16) % choices.length;
                     species = choices[slot];
                     // Nocturnal hostiles only exist after dusk; during the day the
                     // same slot walks the pool until it finds a daytime species, so
                     // the cell still spawns something rather than staying empty.
-                    if (this.contentVersion >= 10 && !night && NOCTURNAL.has(species)) {
+                    if (!night && NOCTURNAL.has(species)) {
                         for (let step = 1; step <= choices.length; step++) {
                             const candidate = choices[(slot + step) % choices.length];
                             if (!NOCTURNAL.has(candidate)) { species = candidate; break; }
@@ -301,19 +270,19 @@ export class Fauna {
         for (let sub = 0; sub < steps; sub++) {
             const count = this.animals.length;
             if (!count) break;
-            const start = this.contentVersion >= 7 ? this.cursor % count : 0;
+            const start = this.cursor % count;
             let active = 0, visited = 0;
             for (; visited < count; visited++) {
                 const a = this.animals[(start + visited) % count];
                 if (a.dead) continue;
-                let nearest = null, best = this.contentVersion >= 10 ? 8100 : this.contentVersion >= 8 ? 5625 : 3600;
+                let nearest = null, best = 8100;
                 for (const p of observers) {
                     if (p.alive === false) continue;
                     const d = (a.x - p.x) ** 2 + (a.z - p.z) ** 2;
                     if (d < best) { best = d; nearest = p; }
                 }
                 if (!nearest) continue;
-                if (active++ >= (this.contentVersion >= 10 ? 128 : this.contentVersion >= 8 ? 96 : 32)) break;
+                if (active++ >= 128) break;
                 const s = a.species;
                 if (flyingSpecies(s)) {
                     const old = a.flightHeight;
@@ -408,7 +377,7 @@ export class Fauna {
                 a.yaw = Math.atan2(nx - a.x, nz - a.z) * 180 / Math.PI;
                 a.x = nx; a.z = nz; a.y = ny;
             }
-            if (this.contentVersion >= 7) this.cursor = (start + Math.max(1, visited)) % count;
+            this.cursor = (start + Math.max(1, visited)) % count;
         }
         return {animals: this.snapshots(), damageEvents};
     }
@@ -426,7 +395,7 @@ export class Fauna {
     hit(peer, id, weaponId, now, creative, requestId = 0) {
         if (!peer.positioned || weaponId !== 164 && now - (peer.lastAnimalHit || 0) < weapon(weaponId).cooldown)
             throw Error('Animal attack cooldown / position required');
-        if (![0, 100, 101, 102, 103].includes(weaponId) && !(this.contentVersion >= 5 && weapons[weaponId]) ||
+        if (![0, 100, 101, 102, 103].includes(weaponId) && !weapons[weaponId] ||
             typeof id !== 'string') throw Error('Invalid animal attack');
         const a = this.animals.find(animal => animal.id === id && !animal.dead);
         if (!a) throw Error('Animal no longer available');

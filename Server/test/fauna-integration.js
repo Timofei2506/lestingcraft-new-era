@@ -16,9 +16,9 @@ if(process.argv.includes('--reconnect')){
 }else{
  const response=await fetch(endpoint+'/api/rooms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({version:1,rulesVersion:rules,mode:0,seed:2506,dimension:0})});assert.equal(response.status,201);const {code}=await response.json(),key='a'.repeat(32),bobKey='b'.repeat(32);let a=connect(code,'Alice',key),b=connect(code,'Bob',bobKey);
  try{
-  const wa=await a.next('welcome');await b.next('welcome');assert.equal(wa.contentVersion,rules>=6?3:2);
-  const old=connect(code,'Old','c'.repeat(32),rules>=6?5:4);await new Promise((resolve,reject)=>{old.ws.once('unexpected-response',(req,res)=>{try{assert.equal(res.statusCode,409);res.resume();req.destroy();resolve();}catch(e){reject(e);}});old.ws.once('open',()=>reject(Error('Old client admitted')));});
-  a.send({type:'position',x:0,y:46.62,z:0,yaw:0});const snapshot=await a.next(p=>p.type==='player'&&p.id===wa.id&&p.animals);assert.deepEqual(new Set(snapshot.animals.map(a=>a.species)),new Set([0,1,2]));
+  const wa=await a.next('welcome');await b.next('welcome');assert.equal(wa.contentVersion,8);
+  const old=connect(code,'Old','c'.repeat(32),99);await new Promise((resolve,reject)=>{old.ws.once('unexpected-response',(req,res)=>{try{assert.equal(res.statusCode,409);res.resume();req.destroy();resolve();}catch(e){reject(e);}});old.ws.once('open',()=>reject(Error('Old client admitted')));});
+  a.send({type:'position',x:0,y:46.62,z:0,yaw:0});const snapshot=await a.next(p=>p.type==='player'&&p.id===wa.id&&p.animals);assert.ok(new Set(snapshot.animals.map(a=>a.species)).size>=3);assert.ok(snapshot.animals.every(q=>q.species<42));
   const hare=snapshot.animals.find(a=>a.species===1),position={type:'position',x:hare.x,y:hare.y+animalHeight(1)*.5+.7,z:hare.z,yaw:0};await delay(100);a.send(position);await b.next(p=>p.type==='player'&&p.id===wa.id&&p.y===position.y);
   a.send({type:'animal_hit',animal:hare.id,weapon:103,requestId:71});const hit=await a.next('animal_hit');assert.equal(hit.requestId,71);assert.equal(hit.loot.length,1);assert.equal(hit.loot[0].meat,1);assert.equal(hit.animals.some(a=>a.id===hare.id),false);await b.next('animal_hit');
   b.send(position);await delay(100);b.send({type:'animal_hit',animal:hare.id,weapon:103,requestId:72});assert.match((await b.next('error')).message,/available/);
