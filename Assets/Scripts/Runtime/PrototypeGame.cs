@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.Networking;
 using UnityEngine.UI;
 using LestingCraft.Networking;
@@ -86,7 +87,7 @@ namespace LestingCraft.Runtime
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920, 1080);
             menuCanvas.gameObject.AddComponent<GraphicRaycaster>();
-            if (!FindAnyObjectByType<EventSystem>()) new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
+            if (!FindAnyObjectByType<EventSystem>()) new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule)); // StandaloneInputModule reads legacy Input.mousePosition, which throws under InputSystem-only handling
 
             var root = new GameObject("MenuRoot");
             root.transform.SetParent(menuCanvas.transform, false);
