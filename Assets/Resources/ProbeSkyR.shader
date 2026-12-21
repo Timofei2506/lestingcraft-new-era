@@ -1,4 +1,4 @@
-Shader "LestingCraft/ProbeSkyM"
+Shader "LestingCraft/ProbeSkyR"
 {
     Properties
     {
@@ -141,9 +141,24 @@ Shader "LestingCraft/ProbeSkyM"
             // sky flashes on a beat instead of strobing every frame. Cheap enough on mobile.
             half3 Lightning(float3 ray)
             {
-                float strike = pow(saturate(sin(_LCSkyParams.x * 1.35 + _LCSkyParams.w) * .5 + .5), 14.0);
+                float strike = saturate(sin(_LCSkyParams.x * 1.35 + _LCSkyParams.w) * .5 + .5);
+                float2 uv = float2(ray.x, ray.z) / max(.10, ray.y + .22);
+                float2 cell = floor(uv * 3.0) + _LCSkyParams.w;
+                float bolt = 0;
+                { float2 c = cell; float h = Hash21(c); float gate = 1.0 - step(.58, h);
+                  float2 centre = float2(h, frac(h * 7.13)) * 2.0 - 1.0; float2 d = uv - centre;
+                  float line = saturate(1.0 - abs(d.x * 1.4 + d.y * .22) * 46.0);
+                  bolt += gate * line * (1.0 - saturate(abs(d.y) * 1.4)); }
+                { float2 c = cell + float2(3.7, -5.1); float h = Hash21(c); float gate = 1.0 - step(.58, h);
+                  float2 centre = float2(h, frac(h * 7.13)) * 2.0 - 1.0; float2 d = uv - centre;
+                  float line = saturate(1.0 - abs(d.x * 1.4 + d.y * .22) * 46.0);
+                  bolt += gate * line * (1.0 - saturate(abs(d.y) * 1.4)); }
+                { float2 c = cell + float2(7.4, -10.2); float h = Hash21(c); float gate = 1.0 - step(.58, h);
+                  float2 centre = float2(h, frac(h * 7.13)) * 2.0 - 1.0; float2 d = uv - centre;
+                  float line = saturate(1.0 - abs(d.x * 1.4 + d.y * .22) * 46.0);
+                  bolt += gate * line * (1.0 - saturate(abs(d.y) * 1.4)); }
                 half3 cold = lerp(half3(.82, .90, 1.0), _LCSkyTint.rgb + .55, .35);
-                return cold * strike * _LCSkyStrength * 1.7 * max(.35, _LCStormFlash);
+                return cold * bolt * strike * _LCSkyStrength;
             }
 
             // Spore drift: slow luminous motes rising through the canopy light.

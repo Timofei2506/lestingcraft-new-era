@@ -1,4 +1,4 @@
-Shader "LestingCraft/ProbeSkyO"
+Shader "LestingCraft/ProbeSkyP"
 {
     Properties
     {
@@ -141,24 +141,24 @@ Shader "LestingCraft/ProbeSkyO"
             // sky flashes on a beat instead of strobing every frame. Cheap enough on mobile.
             half3 Lightning(float3 ray)
             {
-                float pulse = pow(saturate(sin(_LCSkyParams.x * 1.35 + _LCSkyParams.w) * .5 + .5), 14.0);
+                float strike = saturate(sin(_LCSkyParams.x * 1.35 + _LCSkyParams.w) * .5 + .5);
                 float2 uv = float2(ray.x, ray.z) / max(.10, ray.y + .22);
                 float2 cell = floor(uv * 3.0 + _LCSkyParams.w);
                 float bolt = 0;
-                { float2 c = cell; float h = Hash21(c); float gate = 1.0 - step(.58, h);
-                  float2 centre = float2(h, frac(h * 7.13)) * 2.0 - 1.0; float2 d = uv - centre;
-                  float line = saturate(1.0 - abs(d.x * 1.4 + d.y * .22) * 46.0);
-                  bolt += gate * line * (1.0 - saturate(abs(d.y) * 1.4)); }
-                { float2 c = cell + float2(3.7, -5.1); float h = Hash21(c); float gate = 1.0 - step(.58, h);
-                  float2 centre = float2(h, frac(h * 7.13)) * 2.0 - 1.0; float2 d = uv - centre;
-                  float line = saturate(1.0 - abs(d.x * 1.4 + d.y * .22) * 46.0);
-                  bolt += gate * line * (1.0 - saturate(abs(d.y) * 1.4)); }
-                { float2 c = cell + float2(7.4, -10.2); float h = Hash21(c); float gate = 1.0 - step(.58, h);
-                  float2 centre = float2(h, frac(h * 7.13)) * 2.0 - 1.0; float2 d = uv - centre;
-                  float line = saturate(1.0 - abs(d.x * 1.4 + d.y * .22) * 46.0);
-                  bolt += gate * line * (1.0 - saturate(abs(d.y) * 1.4)); }
+                float2 c0 = cell; float h0 = Hash21(c0); float g0 = 1.0 - step(.58, h0);
+                float2 ctr0 = float2(h0, frac(h0 * 7.13)) * 2.0 - 1.0; float2 d0 = uv - ctr0;
+                float ln0 = saturate(1.0 - abs(d0.x * 1.4 + d0.y * .22) * 46.0);
+                bolt += g0 * ln0 * (1.0 - saturate(abs(d0.y) * 1.4));
+                float2 c1 = cell + float2(3.7, -5.1); float h1 = Hash21(c1); float g1 = 1.0 - step(.58, h1);
+                float2 ctr1 = float2(h1, frac(h1 * 7.13)) * 2.0 - 1.0; float2 d1 = uv - ctr1;
+                float ln1 = saturate(1.0 - abs(d1.x * 1.4 + d1.y * .22) * 46.0);
+                bolt += g1 * ln1 * (1.0 - saturate(abs(d1.y) * 1.4));
+                float2 c2 = cell + float2(7.4, -10.2); float h2 = Hash21(c2); float g2 = 1.0 - step(.58, h2);
+                float2 ctr2 = float2(h2, frac(h2 * 7.13)) * 2.0 - 1.0; float2 d2 = uv - ctr2;
+                float ln2 = saturate(1.0 - abs(d2.x * 1.4 + d2.y * .22) * 46.0);
+                bolt += g2 * ln2 * (1.0 - saturate(abs(d2.y) * 1.4));
                 half3 cold = lerp(half3(.82, .90, 1.0), _LCSkyTint.rgb + .55, .35);
-                return cold * bolt * pulse * _LCSkyStrength * 1.7 * max(.35, _LCStormFlash);
+                return cold * bolt * strike * _LCSkyStrength;
             }
 
             // Spore drift: slow luminous motes rising through the canopy light.
