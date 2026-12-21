@@ -64,7 +64,7 @@ Shader "LestingCraft/AtmosphericSky"
                 float3 shifted = p + _CloudOffset.xyz;
                 float2 rotated = mul(float2x2(.848, -.530, .530, .848), shifted.xz);
                 float3 uv = float3(rotated.x, hLocal * .82, rotated.y) * .0028;
-                float base = SAMPLE_TEXTURE3D_LOD(_CloudNoise, sampler_CloudNoise, uv, 0).r;
+                float base = SAMPLE_TEXTURE3D(_CloudNoise, sampler_CloudNoise, uv).r;
                 float threshold = .62 - _CloudCoverage * .30;
                 if (base < threshold - .08) return 0;
 
@@ -75,10 +75,10 @@ Shader "LestingCraft/AtmosphericSky"
                     float fineWeight = 1.0 - smoothstep(1800.0, 4200.0, along);
                     float microWeight = 1.0 - smoothstep(900.0, 2200.0, along);
                     float fine = fineWeight > .01
-                        ? SAMPLE_TEXTURE3D_LOD(_CloudNoise, sampler_CloudNoise, uv * 2.53 + float3(.49, .13, .67), 0).r
+                        ? SAMPLE_TEXTURE3D(_CloudNoise, sampler_CloudNoise, uv * 2.53 + float3(.49, .13, .67)).r
                         : base;
                     float micro = microWeight > .01
-                        ? SAMPLE_TEXTURE3D_LOD(_CloudNoise, sampler_CloudNoise, uv * 5.17 + float3(.81, .22, .91), 0).r
+                        ? SAMPLE_TEXTURE3D(_CloudNoise, sampler_CloudNoise, uv * 5.17 + float3(.81, .22, .91)).r
                         : fine;
                     float fMix = .22 * fineWeight;
                     float mMix = .09 * microWeight;

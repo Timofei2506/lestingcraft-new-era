@@ -174,7 +174,17 @@ namespace LestingCraft.World
                 case 16: return new Color32(176,120,64,255);
                 case 17: return new Color32(128,132,140,255);
                 case 18: return new Color32(192,142,82,255);
-                default: return new Color32(255,0,255,255);
+                default:
+                    // Expanded placeable blocks (19..97): deterministic earthy break tint
+                    // derived from the block's PBR layer, the same fallback role the
+                    // Frontier cases above played; the layer texture drives the look.
+                    if (LestingCraft.Gameplay.ExpandedContent.Has(id))
+                    {
+                        uint h = (uint)LestingCraft.Gameplay.ExpandedContent.Lookup(id).Layer * 2654435761u;
+                        h ^= h >> 13; h *= 0x5bd1e995u; h ^= h >> 15;
+                        return new Color32((byte)(96 + h % 96), (byte)(88 + (h >> 8) % 88), (byte)(80 + (h >> 16) % 80), 255);
+                    }
+                    return new Color32(255,0,255,255);
             }
         }
 

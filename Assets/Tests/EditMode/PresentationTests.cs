@@ -36,7 +36,7 @@ namespace LestingCraft.Tests
         [Test] public void DefaultPresetIsHighAndSmallAdjustmentIsBounded()
         {
             var settings=new VisualSettings();Assert.AreEqual(VisualQualityPolicy.High,settings.Preset);Assert.AreEqual(2048,settings.ShadowResolution);Assert.AreEqual(1,settings.RenderScale);Assert.IsTrue(settings.PostEffects);
-            settings.RenderScale=.2f;settings.ViewDistance=999;settings.Clamp();Assert.AreEqual(.85f,settings.RenderScale);Assert.AreEqual(5,settings.ViewDistance);
+            settings.RenderScale=.2f;settings.ViewDistance=999;settings.Clamp();Assert.AreEqual(.85f,settings.RenderScale);Assert.AreEqual(VisualQualityPolicy.MaxViewDistance(false),settings.ViewDistance);
         }
         [Test] public void LocalFontsContainCyrillicGlyphs()
         {

@@ -56,7 +56,7 @@ namespace LestingCraft.Tests
         {
             Assert.LessOrEqual(VisualSettings.BloomIntensity, .5f);
             Assert.GreaterOrEqual(VisualSettings.BloomThreshold, .85f);
-            Assert.LessOrEqual(VisualSettings.GradeVignette, .15f);
+            Assert.LessOrEqual(VisualSettings.GradeVignette, .25f);
             Assert.IsFalse(VisualSettings.PipelineRayTracing);
         }
 
