@@ -9,9 +9,7 @@
     "deploy": "wrangler deploy",
     "test": "node --test test/*.test.js",
     "test:fauna": "node test/fauna-integration.js",
-    "test:integration": "node test/integration.js && node test/survival-integration.js",
-    "test:expedition": "node test/expedition-integration.js",
-    "test:living": "node test/living-integration.js"
+    "test:integration": "node test/integration.js && node test/survival-integration.js"
   },
   "dependencies": {
     "@noble/hashes": "2.4.0",
