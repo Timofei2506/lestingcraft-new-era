@@ -29,7 +29,7 @@ namespace LestingCraft.Gameplay
             var weather=WeatherSample.At(s.World.Seed,s.Data.clock);
             if(weather.Precipitation>0&&!s.Sheltered)Add("rain_s");
             double hour=s.Data.clock%1440;if(hour<360||hour>1140)Add("night_s");
-            if(s.Game.Online&&s.Game.PlayerCount>1)Add("coop_s");
+            if(s.Game.Online)Add("coop_s");
         }
     }
 }

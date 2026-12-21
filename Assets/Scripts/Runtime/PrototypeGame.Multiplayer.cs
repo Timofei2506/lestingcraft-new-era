@@ -266,7 +266,6 @@ namespace LestingCraft.Runtime
                 return;
             }
 
-            RealmFeaturesAndMarket.AddContractProgress("coop_host", 1);
             pendingUpload = null; // All local edits are already preloaded directly into LocalLanServer!
             hostedServerName = lan.WorldName;
             hostedServerCode = lan.RoomCode;
@@ -293,7 +292,6 @@ namespace LestingCraft.Runtime
                 return;
             }
 
-            RealmFeaturesAndMarket.AddContractProgress("coop_host", 1);
             selectedMode = Mathf.Clamp(mode, 0, 3);
             seedText = seed.ToString();
             pendingUpload = null;
@@ -317,7 +315,6 @@ namespace LestingCraft.Runtime
             seedText = seed.ToString();
             string name = string.IsNullOrWhiteSpace(serverName) ? "Новый сервер" : serverName.Trim();
             busy = true;
-            RealmFeaturesAndMarket.AddContractProgress("coop_host", 1);
             Publish(seed, selectedMode, name,
                 server =>
                 {

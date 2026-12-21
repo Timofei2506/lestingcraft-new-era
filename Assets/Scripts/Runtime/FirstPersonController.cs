@@ -321,7 +321,6 @@ namespace LestingCraft.Runtime
             HasTarget=VoxelRaycast.Trace(Camera.transform.position,Camera.transform.forward,6,World.GetBlock,out var target);
             Target=target;
             if(Game.Session.Creative&&HasTarget&&mmbPressed){int id=World.GetBlock(target.Cell.x,target.Cell.y,target.Cell.z);Game.Session.Inventory.slots[Game.Session.Inventory.selected]=new ItemStack{item=id==18?120:id,count=64};Game.Session.Inventory.revision++;}
-            if(Game.Session.Living.Interact(new Ray(Camera.transform.position,Camera.transform.forward),HasTarget?target.Distance:6,rmbPressed,lmbPressed)){TargetingAnimal=true;HasTarget=false;Game.Session.ResetMining();return;}
             if(Game.Session.Inventory.Active.item==164&&!rmbPressed){HasTarget=false;Game.Session.ResetMining();if(lmbPressed)Game.Session.Bow.Fire();return;}
             if(Game.Session.Animals&&Game.Session.Animals.Intersect(new Ray(Camera.transform.position,Camera.transform.forward),HasTarget?target.Distance:6,out var animalId))
             {TargetingAnimal=true;HasTarget=false;Game.Session.ResetMining();if(lmbHeld)Game.Session.Animals.Attack(animalId);return;}

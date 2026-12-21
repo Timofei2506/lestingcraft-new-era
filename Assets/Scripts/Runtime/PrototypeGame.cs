@@ -8,6 +8,7 @@ using UnityEngine.UI;
 using LestingCraft.Networking;
 using LestingCraft.Gameplay;
 using LestingCraft.Presentation;
+using LestingCraft.World;
 
 namespace LestingCraft.Runtime
 {

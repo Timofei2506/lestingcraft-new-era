@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using LestingCraft.Networking;
+using LestingCraft.Presentation;
 namespace LestingCraft.Gameplay
 {
  public sealed class LivingWorld:MonoBehaviour
@@ -27,7 +28,7 @@ namespace LestingCraft.Gameplay
    if(!s.Game.Online){if(spawn>2){spawn=0;sim.Spawn(eye.x,eye.z);}int steps=0;while(tick>=.05f&&steps++<5){sim.Step(.05f,s.Data.clock,eye.x,eye.y,eye.z,Owner);tick-=.05f;}}
    var state=Save();if(collect>.45f&&!s.Vitals.dead&&!Pending){collect=0;foreach(var d in state.drops)if(!d.blockBody&&d.age>.6f&&Vector3.Distance(new Vector3(d.x,d.y,d.z),eye-Vector3.up*.8f)<1.8f&&s.Inventory.CanAdd(d.item,d.count)){if(s.Game.Online)Send("pickup",d.id);else{if(s.Inventory.AddStack(new ItemStack{item=d.item,count=d.count,durability=d.durability})){sim.Drops.Remove(d);s.Checkpoint();}}break;}}
    // Settler visuals are gone with the structure/NPC systems; only drops render.
-   var visible=new HashSet<string>();
+   var visible=new HashSet<string>();var remove=new List<string>();
    visible.Clear();foreach(var d in state.drops){visible.Add(d.id);if(!drops.TryGetValue(d.id,out var g)){g=new GameObject("Выпавший предмет "+d.item,typeof(MeshFilter),typeof(MeshRenderer));g.transform.SetParent(transform);g.GetComponent<MeshFilter>().sharedMesh=VoxelItemModels.MeshFor(d.item);g.GetComponent<MeshRenderer>().sharedMaterial=Resources.Load<Material>(d.item==7?"Generated/Water":d.item==44?"Generated/Glass":d.item==11||d.item==145?"Generated/Crystal":"Generated/VoxelObjects");g.transform.localScale=Vector3.one*(d.blockBody?.98f:.26f);drops[d.id]=g;}g.transform.localScale=Vector3.one*(d.blockBody?.98f:.26f);g.transform.position=new Vector3(d.x,d.y+(d.blockBody?.5f:.13f),d.z);if(!d.blockBody)g.transform.Rotate(0,Time.deltaTime*30,0);}remove.Clear();foreach(var pair in drops)if(!visible.Contains(pair.Key)){Destroy(pair.Value);remove.Add(pair.Key);}foreach(var id in remove)drops.Remove(id);
   }
  }
