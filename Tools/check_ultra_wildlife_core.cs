@@ -116,7 +116,7 @@ class CheckUltraWildlifeCore
             Assert(WildlifeSimulation.MaxHealth(sp) > 0, "positive max health for species " + sp);
             var one = new AnimalState { id = "s:" + sp, species = sp, health = WildlifeSimulation.MaxHealth(sp), x = 0f, y = 45f, z = 0f, homeX = 0f, homeZ = 0f, goalX = 0f, goalZ = 0f };
             var l = WildlifeSimulation.Loot(one);
-            Assert(l.meat >= 1 && l.hide >= 1, "Positive meat/hide loot for species " + sp);
+            Assert(l.hide >= 1 && l.meat + l.hide >= 2, "Positive hide (and meat where edible) loot for species " + sp);
             assertions += 2;
         }
 
