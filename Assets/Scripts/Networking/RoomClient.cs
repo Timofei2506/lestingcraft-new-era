@@ -17,7 +17,7 @@ namespace LestingCraft.Networking
     [Serializable] public class NetPacket
     {
         public LivingSave living;public string ownerTag;
-        public float[] local;public int role,index,protocol;public bool lobby,started,host;public string hostId,action;public int arg,stage,line,offhand,expectedRevision;public long serverNow;public string type,id,name,message,code,animal;public int weapon,requestId,contentVersion;public AnimalState[] animals;public AnimalLoot[] loot;public AnimalDamage[] damageEvents;public int seed,dimension,version,block,maxPlayers,mode,rulesVersion,serverRulesVersion;public bool runEnded,force,hatchOpen,open;public CampaignProgress campaign;public PlayerSave save;public long rev;
+        public float[] local;public int role,index,protocol;public bool lobby,started,host;public string hostId,action;public int arg,stage,line,offhand,expectedRevision;public long serverNow;public string type,id,name,message,code,animal;public int weapon,requestId,contentVersion;public AnimalState[] animals;public AnimalLoot[] loot;public AnimalDamage[] damageEvents;public int seed,dimension,version,block,maxPlayers,mode,rulesVersion,serverRulesVersion;public bool runEnded,force;public CampaignProgress campaign;public PlayerSave save;public long rev;
         public int[] equipment;public string[] issues;public bool on,ready;public double clock;public float x,y,z,yaw;public NetBlock[] edits;public NetPlayer[] players;
     }
     public sealed class RoomClient : MonoBehaviour
