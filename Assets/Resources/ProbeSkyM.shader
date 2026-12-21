@@ -1,4 +1,4 @@
-Shader "LestingCraft/ProbeSkyJ"
+Shader "LestingCraft/ProbeSkyM"
 {
     Properties
     {
@@ -141,7 +141,9 @@ Shader "LestingCraft/ProbeSkyJ"
             // sky flashes on a beat instead of strobing every frame. Cheap enough on mobile.
             half3 Lightning(float3 ray)
             {
-                return 0;
+                float strike = pow(saturate(sin(_LCSkyParams.x * 1.35 + _LCSkyParams.w) * .5 + .5), 14.0);
+                half3 cold = lerp(half3(.82, .90, 1.0), _LCSkyTint.rgb + .55, .35);
+                return cold * strike * _LCSkyStrength * 1.7 * max(.35, _LCStormFlash);
             }
 
             // Spore drift: slow luminous motes rising through the canopy light.

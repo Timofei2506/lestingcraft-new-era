@@ -1,4 +1,4 @@
-Shader "LestingCraft/ProbeSkyI"
+Shader "LestingCraft/ProbeSkyL"
 {
     Properties
     {
@@ -141,24 +141,16 @@ Shader "LestingCraft/ProbeSkyI"
             // sky flashes on a beat instead of strobing every frame. Cheap enough on mobile.
             half3 Lightning(float3 ray)
             {
-                float strike = pow(saturate(sin(_LCSkyParams.x * 1.35 + _LCSkyParams.w) * .5 + .5), 14.0);
-                float2 uv = float2(ray.x, ray.z) / max(.10, ray.y + .22);
-                float2 cell = floor(uv * 3.0 + _LCSkyParams.w);
-                float bolt = 0;
-                { float2 c = cell; float h = Hash21(c); float gate = 1.0 - step(.58, h);
-                  float2 centre = float2(h, frac(h * 7.13)) * 2.0 - 1.0; float2 d = uv - centre;
-                  float line = saturate(1.0 - abs(d.x * 1.4 + d.y * .22) * 46.0);
-                  bolt += gate * line * (1.0 - saturate(abs(d.y) * 1.4)); }
-                { float2 c = cell + float2(3.7, -5.1); float h = Hash21(c); float gate = 1.0 - step(.58, h);
-                  float2 centre = float2(h, frac(h * 7.13)) * 2.0 - 1.0; float2 d = uv - centre;
-                  float line = saturate(1.0 - abs(d.x * 1.4 + d.y * .22) * 46.0);
-                  bolt += gate * line * (1.0 - saturate(abs(d.y) * 1.4)); }
-                { float2 c = cell + float2(7.4, -10.2); float h = Hash21(c); float gate = 1.0 - step(.58, h);
-                  float2 centre = float2(h, frac(h * 7.13)) * 2.0 - 1.0; float2 d = uv - centre;
-                  float line = saturate(1.0 - abs(d.x * 1.4 + d.y * .22) * 46.0);
-                  bolt += gate * line * (1.0 - saturate(abs(d.y) * 1.4)); }
-                half3 cold = lerp(half3(.82, .90, 1.0), _LCSkyTint.rgb + .55, .35);
-                return cold * bolt * strike * _LCSkyStrength * 1.7 * max(.35, _LCStormFlash);
+                float t = _LCSkyParams.x * .08;
+                float2 uv = float2(ray.x, ray.z) / max(.25, ray.y + .5);
+                float2 p = uv * 5.0 + float2(t * .6, -t * .9);
+                float2 cell = floor(p);
+                float h = Hash21(cell + _LCSkyParams.w);
+                float2 centre = float2(h, frac(h * 5.7));
+                float d = length(frac(p) - centre);
+                float mote = saturate(1.0 - d * 7.0);
+                half3 spore = lerp(half3(.72, 1.0, .46), _LCSkyTint.rgb * .8 + .30, .25);
+                return spore * mote * (0.35 + h * .65) * _LCSkyStrength * saturate((ray.y - .05) * 2.2);
             }
 
             // Spore drift: slow luminous motes rising through the canopy light.
