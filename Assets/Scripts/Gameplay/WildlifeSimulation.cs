@@ -38,7 +38,7 @@ namespace LestingCraft.Gameplay
 
     public sealed class WildlifeSimulation
     {
-        public const int SpeciesCount = 48;
+        public const int SpeciesCount = 42;
         public const int MaxAnimals = 384, MaxSites = 8192, ActiveLimit = 96;
         public readonly List<AnimalState> Animals = new List<AnimalState>();
         readonly HashSet<string> sites = new HashSet<string>();

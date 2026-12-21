@@ -20,5 +20,5 @@ fog=read('Assets/Resources/VolumetricAtmosphere.shader');assert 'SolarOpen' in f
 fire=read('Assets/Scripts/Presentation/DynamicWeather.cs');assert 'source.shadows=LightShadows.Soft' in fire
 assert 'VisualSettings.Current.FogSteps' in fire and 'VisualSettings.Current.CloudSteps' in fire
 import re
-assert re.search(r'int\s+contentVersion\s*=\s*7', read('Assets/Scripts/Runtime/VoxelWorld.cs'))
+assert re.search(r'contentVersion\s*=\s*8', read('Assets/Scripts/Gameplay/SurvivalState.cs')), 'session saves must pin content generation 8'
 print(f'PASS render source contracts: four cutout passes, {np.mean(leaf<128):.1%} leaf holes, spatial sky PBR, additional lights preserved, depth-tested glare, policy-driven shaft samples, continuous per-column mesh bark UV. NOT shader/GPU validation.')

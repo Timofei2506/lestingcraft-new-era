@@ -241,46 +241,6 @@
    "layer": 58
   },
   {
-   "id": 49,
-   "name": "Нефтяная скважина",
-   "surface": "basalt",
-   "hardness": 2.5,
-   "pick": true,
-   "layer": 11
-  },
-  {
-   "id": 50,
-   "name": "Компрессор",
-   "surface": "metal-ingot",
-   "hardness": 3.0,
-   "pick": true,
-   "layer": 51
-  },
-  {
-   "id": 51,
-   "name": "Перегонный куб",
-   "surface": "obsidian",
-   "hardness": 3.5,
-   "pick": true,
-   "layer": 35
-  },
-  {
-   "id": 52,
-   "name": "Криоустановка",
-   "surface": "snow",
-   "hardness": 2.8,
-   "pick": true,
-   "layer": 15
-  },
-  {
-   "id": 53,
-   "name": "Смеситель топлива",
-   "surface": "clay-bricks",
-   "hardness": 2.6,
-   "pick": true,
-   "layer": 43
-  },
-  {
    "id": 54,
    "name": "Уличный факел",
    "surface": "bark",
@@ -377,38 +337,6 @@
    "layer": 3
   },
   {
-   "id": 66,
-   "name": "Титановая обшивка",
-   "surface": "titanium-hull",
-   "hardness": 4.2,
-   "pick": true,
-   "layer": 86
-  },
-  {
-   "id": 67,
-   "name": "Кристалл Андромеды",
-   "surface": "andromeda-crystal",
-   "hardness": 3.6,
-   "pick": true,
-   "layer": 87
-  },
-  {
-   "id": 68,
-   "name": "Монолит Сна",
-   "surface": "obsidian",
-   "hardness": 8.0,
-   "pick": true,
-   "layer": 35
-  },
-  {
-   "id": 69,
-   "name": "Бледный камень Сна",
-   "surface": "polished-marble",
-   "hardness": 3.2,
-   "pick": true,
-   "layer": 49
-  },
-  {
    "id": 70,
    "name": "Урановая руда",
    "surface": "uranium-ore",
@@ -449,14 +377,6 @@
    "layer": 92
   },
   {
-   "id": 75,
-   "name": "Солнечная электростанция",
-   "surface": "titanium-hull",
-   "hardness": 2.4,
-   "pick": true,
-   "layer": 86
-  },
-  {
    "id": 76,
    "name": "Ядерный реактор ВВЭР",
    "surface": "nuclear-reactor",
@@ -471,14 +391,6 @@
    "hardness": 1.8,
    "pick": true,
    "layer": 51
-  },
-  {
-   "id": 78,
-   "name": "Черенковский излучатель",
-   "surface": "cherenkov-crystal",
-   "hardness": 3.8,
-   "pick": true,
-   "layer": 94
   },
   {
    "id": 79,
@@ -561,30 +473,6 @@
    "layer": 35
   },
   {
-   "id": 89,
-   "name": "Шлюзовой терминал Затона",
-   "surface": "nuclear-reactor",
-   "hardness": 9.0,
-   "pick": true,
-   "layer": 93
-  },
-  {
-   "id": 90,
-   "name": "Жёлтые обои Уровня 0",
-   "surface": "backrooms-wallpaper",
-   "hardness": 0.9,
-   "pick": true,
-   "layer": 112
-  },
-  {
-   "id": 91,
-   "name": "Влажный ковёр Уровня 0",
-   "surface": "backrooms-carpet",
-   "hardness": 0.8,
-   "pick": true,
-   "layer": 113
-  },
-  {
    "id": 92,
    "name": "Саженец дуба",
    "surface": "leaves",
@@ -631,102 +519,6 @@
    "hardness": 0.15,
    "pick": false,
    "layer": 81
-  },
-  {
-   "id": 115,
-   "name": "Призматический кристалл",
-   "surface": "prism-crystal",
-   "hardness": 3.4,
-   "pick": true,
-   "layer": 114
-  },
-  {
-   "id": 116,
-   "name": "Полярный лёд Авроры",
-   "surface": "aurora-ice",
-   "hardness": 1.4,
-   "pick": true,
-   "layer": 115
-  },
-  {
-   "id": 117,
-   "name": "Пепельная дюна",
-   "surface": "soot-dune",
-   "hardness": 0.6,
-   "pick": false,
-   "layer": 116
-  },
-  {
-   "id": 118,
-   "name": "Магмовый берег",
-   "surface": "ember-magma-shore",
-   "hardness": 2.9,
-   "pick": true,
-   "layer": 117
-  },
-  {
-   "id": 119,
-   "name": "Живая ламинария",
-   "surface": "kelp-weave",
-   "hardness": 0.5,
-   "pick": false,
-   "layer": 118
-  },
-  {
-   "id": 124,
-   "name": "Коралловая отмель",
-   "surface": "reef-shelf",
-   "hardness": 1.8,
-   "pick": true,
-   "layer": 119
-  },
-  {
-   "id": 125,
-   "name": "Кладка приливных руин",
-   "surface": "tidal-ruin",
-   "hardness": 2.6,
-   "pick": true,
-   "layer": 120
-  },
-  {
-   "id": 126,
-   "name": "Грозовое стекло",
-   "surface": "charge-glass",
-   "hardness": 2.2,
-   "pick": true,
-   "layer": 121
-  },
-  {
-   "id": 127,
-   "name": "Штормовая сталь",
-   "surface": "storm-iron",
-   "hardness": 4.6,
-   "pick": true,
-   "layer": 122
-  },
-  {
-   "id": 128,
-   "name": "Шляпка мицелия",
-   "surface": "mycelium-cap",
-   "hardness": 0.7,
-   "pick": false,
-   "layer": 123
-  },
-  {
-   "id": 129,
-   "name": "Споровая почва",
-   "surface": "spore-loam",
-   "hardness": 0.5,
-   "pick": false,
-   "layer": 124
-  },
-  {
-   "id": 133,
-   "name": "Осколок пустоты",
-   "surface": "void-shard",
-   "hardness": 5.2,
-   "pick": true,
-   "layer": 125
   }
  ]
 }
