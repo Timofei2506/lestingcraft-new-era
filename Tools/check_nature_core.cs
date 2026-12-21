@@ -20,14 +20,14 @@ public static class CheckNatureCore
   Light();int[] seeds={2506,1,42,-17,int.MinValue,int.MaxValue};var rows=new List<string>();int leaves=0,wood=0,air=0,ground=0,entrances=0,maxHeight=0,oldTrees=0;
   for(int i=0;i<12000;i++)
   {
-   int seed=seeds[i%seeds.Length],x=Next(1201)-600,z=Next(1201)-600,h=TerrainGenerator.Height(x,z,seed,Dimension.Lestingia),y=i%3==0?h+1+Next(22):Next(75);ushort id=TerrainGenerator.SampleContent(x,y,z,seed,Dimension.Lestingia,3);
-   rows.Add("["+x+","+y+","+z+","+seed+","+id+"]");Check(id==NatureGenerator.Column(x,y,z,seed,h,NatureGenerator.Trees(x,z,seed,h)),"optimized column vs point query");
-   Check(TerrainGenerator.SampleContent(x,y,z,seed,Dimension.Lestingia,1)==TerrainGenerator.Sample(x,y,z,seed,Dimension.Lestingia),"v1 frozen");Check(TerrainGenerator.SampleContent(x,y,z,seed,Dimension.Lestingia,2)==TerrainGenerator.Expanded(TerrainGenerator.Sample(x,y,z,seed,Dimension.Lestingia),x,y,z,seed,Dimension.Lestingia,h,2),"v2 frozen");
+   int seed=seeds[i%seeds.Length],x=Next(1201)-600,z=Next(1201)-600,h=TerrainGenerator.Height(x,z,seed),y=i%3==0?h+1+Next(22):Next(75);ushort id=TerrainGenerator.SampleContent(x,y,z,seed);
+   rows.Add("["+x+","+y+","+z+","+seed+","+id+"]");Check(id==BiomeGenerator.Column(x,y,z,seed,h,BiomeGenerator.Trees(x,z,seed,h),BiomeGenerator.At(x,z,seed)),"optimized column vs point query");
+   Check(TerrainGenerator.Sample(x,y,z,seed)==TerrainGenerator.SampleColumn(x,y,z,seed,h),"legacy sample is the frozen column");Check(TerrainGenerator.Expanded(TerrainGenerator.Sample(x,y,z,seed),x,y,z,seed,h)<=34,"expanded lodes stay in the legacy ore range");
   }
   for(int z=-48;z<48;z++)for(int x=-48;x<48;x++)
   {
-   int h=TerrainGenerator.Height(x,z,2506,Dimension.Lestingia);var tree=NatureGenerator.Trees(x,z,2506,h);
-   for(int y=4;y<=h+24;y++){ushort id=NatureGenerator.Column(x,y,z,2506,h,tree);if(id==4){wood++;maxHeight=Math.Max(maxHeight,y-h);}if(id==5)leaves++;if(y<h-4){ground++;if(id==0)air++;}if(y>h&&TerrainGenerator.SampleColumn(x,y,z,2506,Dimension.Lestingia,h,true)==4)oldTrees++;}
+   int h=TerrainGenerator.Height(x,z,2506);var tree=NatureGenerator.Trees(x,z,2506,h);
+   for(int y=4;y<=h+24;y++){ushort id=NatureGenerator.Column(x,y,z,2506,h,tree);if(id==4){wood++;maxHeight=Math.Max(maxHeight,y-h);}if(id==5)leaves++;if(y<h-4){ground++;if(id==0)air++;}if(y>h&&TerrainGenerator.SampleColumn(x,y,z,2506,h)==4)oldTrees++;}
    if(NatureGenerator.Entrance(x,h,z,2506))entrances++;
    Check(NatureGenerator.Sample(x,0,z,2506)==9,"bedrock preserved");for(int y=1;y<=3;y++)Check(NatureGenerator.Sample(x,y,z,2506)!=0,"protected cave floor");
   }

@@ -2,7 +2,7 @@ using System;
 using LestingCraft.Gameplay;
 using LestingCraft.Presentation;
 // SurfaceSounds.Classify decides what a footstep, a mining tick and a block break sound like.
-// It is engine-free, so the whole frontier material vocabulary is checkable without audio.
+// It is engine-free, so the whole material vocabulary is checkable without audio.
 static class CheckSurfaceSounds {
  static int n=0;
  static void A(bool c,string m){n++; if(!c) throw new Exception("FAIL: "+m);}
@@ -14,29 +14,6 @@ static class CheckSurfaceSounds {
    var k=SurfaceSounds.Classify(id);
    A(Enum.IsDefined(typeof(SurfaceSoundKind),k),"block "+id+" has a defined surface sound");
   }
-  // The twelve frontier surfaces each map to a deliberate material, not the default stone.
-  var expect=new System.Collections.Generic.Dictionary<ushort,SurfaceSoundKind>{
-   {SurfaceSounds.CrystaliaPrism,SurfaceSoundKind.Metal},
-   {SurfaceSounds.CrystaliaIce,SurfaceSoundKind.Snow},
-   {SurfaceSounds.EmberfallSoot,SurfaceSoundKind.Dirt},
-   {SurfaceSounds.EmberfallMagmaShore,SurfaceSoundKind.Stone},
-   {SurfaceSounds.AquariaKelp,SurfaceSoundKind.Grass},
-   {SurfaceSounds.AquariaReef,SurfaceSoundKind.Stone},
-   {SurfaceSounds.AquariaRuin,SurfaceSoundKind.Stone},
-   {SurfaceSounds.StormreachGlass,SurfaceSoundKind.Metal},
-   {SurfaceSounds.StormreachIron,SurfaceSoundKind.Metal},
-   {SurfaceSounds.VerdantMycelium,SurfaceSoundKind.Grass},
-   {SurfaceSounds.VerdantSporeLoam,SurfaceSoundKind.Grass},
-   {SurfaceSounds.NihilityVoidShard,SurfaceSoundKind.Metal}};
-  foreach(var kv in expect){
-   A(ExpandedContent.Has(kv.Key),"frontier block "+kv.Key+" exists in the content table");
-   A(SurfaceSounds.Classify(kv.Key)==kv.Value,"block "+kv.Key+" sounds like "+kv.Value);
-  }
-  // The six frontier worlds must not all sound the same underfoot.
-  var kinds=new System.Collections.Generic.HashSet<SurfaceSoundKind>();
-  foreach(var kv in expect)kinds.Add(kv.Value);
-  A(kinds.Count>=4,"frontier surfaces use at least four distinct materials (got "+kinds.Count+")");
-
   // Locked legacy mappings must not drift - these are shipped sounds.
   A(SurfaceSounds.Classify(7)==SurfaceSoundKind.Water&&SurfaceSounds.Classify(8)==SurfaceSoundKind.Water,"water stays water");
   A(SurfaceSounds.Classify(3)==SurfaceSoundKind.Grass,"grass stays grass");
@@ -55,7 +32,7 @@ static class CheckSurfaceSounds {
   A(!audio.Contains("case 44: case 23: case 24:"),"no second copy of the legacy id list may survive in GameAudio");
   A(!table.Contains("UnityEngine"),"the pure table must not depend on UnityEngine");
 
-  Console.WriteLine("PASS: "+n+" surface-sound assertions across the expanded block table, "+kinds.Count+" frontier materials.");
+  Console.WriteLine("PASS: "+n+" surface-sound assertions across the expanded block table.");
   return 0;
  }
 }

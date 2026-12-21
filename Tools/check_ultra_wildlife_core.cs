@@ -14,8 +14,8 @@ class CheckUltraWildlifeCore
     {
         int assertions = 0;
 
-        // 1. Verify SurfaceLayers has 112 distinct surface names with all 30 species coats
-        Assert(SurfaceLayers.Names.Length == 126, "Expected 126 SurfaceLayers, got " + SurfaceLayers.Names.Length);
+        // 1. Verify SurfaceLayers has 109 distinct surface names with all species coats
+        Assert(SurfaceLayers.Names.Length == 109, "Expected 109 SurfaceLayers, got " + SurfaceLayers.Names.Length);
         assertions++;
         string[] expectedCoats = {
             "deer-fur", "hare-fur", "boar-bristles",
@@ -33,18 +33,18 @@ class CheckUltraWildlifeCore
 
         WildlifeSimulation.Ground flatGround = (x, z, prevY, radius, height) => 45f;
 
-        // 2. Legacy contentVersion=2 world spawns ONLY species 0..2 (100% legacy determinism preserved)
-        var legacySim = new WildlifeSimulation(12345, null, 2);
+        // 2. Default world spawns only earth species from the habitat pools
+        var legacySim = new WildlifeSimulation(12345, null);
         legacySim.Spawn(new AnimalObserver { id = "p1", x = 0, y = 46, z = 0, alive = true }, flatGround);
-        Assert(legacySim.Animals.Count > 0, "Legacy world spawned animals");
+        Assert(legacySim.Animals.Count > 0, "Default world spawned animals");
         assertions++;
         foreach (var a in legacySim.Animals)
         {
-            Assert(a.species >= 0 && a.species <= 2, "Legacy world spawned modern species " + a.species);
+            Assert(a.species >= 0 && a.species <= 41, "Default world spawned retired species " + a.species);
             assertions++;
         }
 
-        // 3. Expanded contentVersion=7 world spawns all 12 species (0..11) across substrates & biomes
+        // 3. Expanded world spawns the classic species across substrates & biomes
         var foundSpecies = new HashSet<int>();
         int[] substrates = { 3, 14, 6, 33, 27, 43, 34, 32 };
         for (int sIdx = 0; sIdx < substrates.Length && foundSpecies.Count < 12; sIdx++)
@@ -58,11 +58,12 @@ class CheckUltraWildlifeCore
             }
             foreach (var a in sim.Animals) foundSpecies.Add(a.species);
         }
-        Assert(foundSpecies.Count == 12, "Expected all 12 animal species (0..11) across biomes, got " + foundSpecies.Count);
+        Assert(foundSpecies.Count >= 12, "Expected at least the 12 classic species (0..11) across biomes, got " + foundSpecies.Count);
+        foreach (var sp in foundSpecies) Assert(sp >= 0 && sp <= 41, "spawned species out of earth range: " + sp);
         assertions++;
 
         // 4. Verify AI Step, Golden Eagle flight altitude oscillation, predator damage, and loot for all 12 species
-        var testSim = new WildlifeSimulation(777, null, 7);
+        var testSim = new WildlifeSimulation(777, null);
         for (int k = 0; k < 12; k++)
         {
             testSim.Animals.Add(new AnimalState
@@ -107,49 +108,22 @@ class CheckUltraWildlifeCore
         Assert(predatorAttacks > 0, "Predator species (Wolf/Bear/Lynx) attacks nearby player");
         assertions++;
 
-        // 5. Verify Inferno (species 34..37) and Paradise (species 38..41) dimension fauna habitats & stats
-        Assert(WildlifeSimulation.SpeciesCount == 48, "Expected 48 species, got " + WildlifeSimulation.SpeciesCount);
+        // 5. Earth species ladder: 42 species (0..41), every one with health and loot.
+        Assert(WildlifeSimulation.SpeciesCount == 42, "Expected 42 species, got " + WildlifeSimulation.SpeciesCount);
         assertions++;
-
-        var infernoSim = new WildlifeSimulation(2506, null, 11);
-        infernoSim.SurfaceAt = (x, z) => -16;
-        for (int ring = -240; ring <= 240; ring += 48)
-            infernoSim.Spawn(new AnimalObserver { id = "p1", x = ring, y = 46, z = ring, alive = true }, flatGround);
-        Assert(infernoSim.Animals.Count > 0, "Inferno habitat must spawn Hell fauna");
-        assertions++;
-        foreach (var a in infernoSim.Animals)
+        for (int sp = 0; sp < WildlifeSimulation.SpeciesCount; sp++)
         {
-            Assert(a.species >= 34 && a.species <= 37, "Inferno spawned non-Inferno species " + a.species);
-            Assert(WildlifeSimulation.IsInfernoBeast(a.species) && WildlifeSimulation.IsAggressive(a.species), "Inferno beast must be aggressive");
-            assertions++;
-        }
-
-        var paradiseSim = new WildlifeSimulation(2506, null, 11);
-        paradiseSim.SurfaceAt = (x, z) => -17;
-        for (int ring = -240; ring <= 240; ring += 48)
-            paradiseSim.Spawn(new AnimalObserver { id = "p1", x = ring, y = 46, z = -ring, alive = true }, flatGround);
-        Assert(paradiseSim.Animals.Count > 0, "Paradise habitat must spawn Eden fauna");
-        assertions++;
-        foreach (var a in paradiseSim.Animals)
-        {
-            Assert(a.species >= 38 && a.species <= 41, "Paradise spawned non-Paradise species " + a.species);
-            Assert(WildlifeSimulation.IsParadiseCreature(a.species) && !WildlifeSimulation.IsAggressive(a.species), "Paradise fauna must be peaceful");
-            assertions++;
-        }
-
-        foreach (int offSentinel in new[] { -12, -18, -19, -20 })
-        {
-            var exoSim = new WildlifeSimulation(2506, null, 11);
-            exoSim.SurfaceAt = (x, z) => offSentinel;
-            exoSim.Spawn(new AnimalObserver { id = "p1", x = 0, y = 46, z = 0, alive = true }, flatGround);
-            Assert(exoSim.Animals.Count > 0, "Off-world sentinel " + offSentinel + " must spawn fauna");
-            assertions++;
+            Assert(WildlifeSimulation.MaxHealth(sp) > 0, "positive max health for species " + sp);
+            var one = new AnimalState { id = "s:" + sp, species = sp, health = WildlifeSimulation.MaxHealth(sp), x = 0f, y = 45f, z = 0f, homeX = 0f, homeZ = 0f, goalX = 0f, goalZ = 0f };
+            var l = WildlifeSimulation.Loot(one);
+            Assert(l.meat >= 1 && l.hide >= 1, "Positive meat/hide loot for species " + sp);
+            assertions += 2;
         }
 
         // Bison (species 6) is territorial: an unprovoked approach is answered with a charge,
         // not with flight (player report: "почему зубр убегает, а не нападает").
         WildlifeSimulation.Ground bisonGround = (x, z, prevY, radius, height) => 50f;
-        var bisonSim = new WildlifeSimulation(4242, null, 7);
+        var bisonSim = new WildlifeSimulation(4242, null);
         bisonSim.Animals.Add(new AnimalState
         {
             id = "a:bison", species = 6, health = 95, x = 0f, y = 50f, z = 0f,
@@ -163,7 +137,7 @@ class CheckUltraWildlifeCore
         assertions += 2;
 
         // A ground meadow habitat never spawns a SkyWhale on foot (player report: whale in a forest).
-        var meadowSim = new WildlifeSimulation(9091, null, 9);
+        var meadowSim = new WildlifeSimulation(9091, null);
         meadowSim.SurfaceAt = (x, z) => 3;
         for (int ring = -600; ring <= 600; ring += 48)
             meadowSim.Spawn(new AnimalObserver { id = "p1", x = ring, y = 46, z = -ring, alive = true }, flatGround);
@@ -173,6 +147,6 @@ class CheckUltraWildlifeCore
             assertions++;
         }
 
-        Console.WriteLine("PASS: " + assertions + " ultra-wildlife assertions across all 42 species (0..41), Inferno, Paradise, Somnia & Exoplanet habitats, legacy gate, soaring flyers, predator aggro, territorial bison, sky-only whales and 114 PBR surface layers.");
+        Console.WriteLine("PASS: " + assertions + " ultra-wildlife assertions across all 42 earth species (0..41), habitat pools, soaring flyers, predator aggro, territorial bison, sky-only whales and 109 PBR surface layers.");
     }
 }

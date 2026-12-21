@@ -193,7 +193,6 @@ namespace LestingCraft.Gameplay
 
         public static int Habitat(int surface, int x, int z, int seed)
         {
-            if (surface == 78 || surface == 79 || surface == 80 || surface == 82 || surface == 88) return 6;
             if (surface == 33 || surface == 34 || surface == 7 || surface == 61) return 4;
             if (surface == 6 || surface == 43 || surface == 62) return 3;
             if (surface == 27 || surface == 32 || surface == 1 || surface == 64 || surface == 67) return 5;
