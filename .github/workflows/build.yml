@@ -400,15 +400,16 @@ jobs:
 
       # A public tag is NOT permission to ship an untested build. Require the
       # screenshots the Windows smoke probe actually captures from the real EXE
-      # (BuildSmokeProbe + BuildSmokeProbe.Usability), not concept art. The old
-      # list (elevator/launch/lunar-landing/...) named files no code ever writes,
-      # which made every tagged release fail here even with a green smoke test.
+      # (BuildSmokeProbe + BuildSmokeProbe.Usability), not concept art. The list is
+      # kept in sync with the probe's CaptureScreenshot calls: an earlier revision
+      # named HUD/village/workbench shots removed with the foundation cleanup, which
+      # made every tagged release fail here even with a green smoke test.
       - name: Require and pack executable smoke screenshots
         shell: bash
         run: |
           set -euo pipefail
           shots=artifacts/Windows-visual-screenshots
-          names="menu world-hud opening-witnesses villager-trade creative-catalog glass-window biome-dunes workbench-3x3 furnace-cooking world-ultra"
+          names="menu world glass-window biome-dunes furnace-cooking world-ultra"
           for name in $names; do
             test -s "$shots/$name.png" || { echo "Missing EXE screenshot: $name.png" >&2; exit 1; }
             python3 - "$shots/$name.png" <<'PY'
