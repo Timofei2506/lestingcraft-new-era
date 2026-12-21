@@ -18,7 +18,8 @@ jobs:
       - name: Compile engine-free cores and run behavioural checks
         run: |
           announce() {
-            grep -E "error CS[0-9]+|FAIL:|Unhandled Exception" "$1" | head -40 | while IFS= read -r line; do
+            echo "::error::----- diagnostics from $1 -----"
+            grep -E "error CS[0-9]+|FAIL:|Unhandled Exception|System\.[A-Za-z]*Exception" "$1" | head -40 | while IFS= read -r line; do
               esc=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r/%0D/g')
               loc=$(printf '%s' "$esc" | sed -nE 's/^(.+)\(([0-9]+),([0-9]+)\): (error CS.*)$/file=\1,line=\2,col=\3::\4/p')
               if [ -n "$loc" ]; then echo "::error $loc"; else echo "::error::$esc"; fi
@@ -28,7 +29,7 @@ jobs:
             name="$1"; shift
             echo "=== $name ==="
             if "$@" >"/tmp/$name.log" 2>&1; then cat "/tmp/$name.log";
-            else cat "/tmp/$name.log"; announce "/tmp/$name.log"; echo "CHECK FAILED: $name"; exit 1; fi
+            else cat "/tmp/$name.log"; echo "::error::CHECK FAILED: $name"; announce "/tmp/$name.log"; tail -4 "/tmp/$name.log" | tr '\n' ' ' | sed 's/%/%25/g; s/^/::error::log-tail: /'; exit 1; fi
           }
           check multiplayer-compile mcs -langversion:7.2 -out:/tmp/multiplayer-check.exe Assets/Scripts/Networking/ServerBook.cs Tools/check_multiplayer_core.cs
           check multiplayer-run mono /tmp/multiplayer-check.exe
