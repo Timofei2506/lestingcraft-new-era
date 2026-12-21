@@ -23,10 +23,10 @@ namespace LestingCraft.Presentation
             float golden = (1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.04f, .48f, elevation))) * Daylight;
             MoonIsPrimary = elevation < -.025f;
 
-            var daySky = new Color(.085f, .39f, .88f);
-            var dayHorizon = new Color(.48f, .80f, .98f);
-            var nightSky = new Color(.005f, .012f, .036f);
-            var nightHorizon = new Color(.026f, .044f, .082f);
+            var daySky = new Color(.070f, .335f, .79f);
+            var dayHorizon = new Color(.42f, .72f, .93f);
+            var nightSky = new Color(.007f, .015f, .042f);
+            var nightHorizon = new Color(.030f, .050f, .090f);
             var warm = new Color(1f, .54f, .24f);
             var noon = new Color(1f, .965f, .88f);
 
@@ -45,9 +45,9 @@ namespace LestingCraft.Presentation
             Horizon = Color.Lerp(Horizon, new Color(1f, .72f, .36f), golden * (1 - overcast) * .56f);
             Horizon = Color.Lerp(Horizon, new Color(.88f, .42f, .22f), golden * (1 - overcast) * .16f);
             SunColor = MoonIsPrimary ? new Color(.46f, .60f, .88f) : Color.Lerp(noon, warm, golden * .82f);
-            DirectIntensity = (MoonIsPrimary ? .10f : Mathf.Lerp(.10f, 2.32f, daylightBeam)) * (1 - overcast * .65f);
+            DirectIntensity = (MoonIsPrimary ? .10f : Mathf.Lerp(.10f, 1.95f, daylightBeam)) * (1 - overcast * .65f);
             // Bright, warm, sky-filled ambient bounce so shadows stay colorful and inviting instead of muddy black.
-            AmbientSky = Color.Lerp(new Color(.030f, .048f, .088f), Color.Lerp(daySky, dayHorizon, .64f) * 1.14f, Daylight);
+            AmbientSky = Color.Lerp(new Color(.030f, .048f, .088f), Color.Lerp(daySky, dayHorizon, .64f) * 1.02f, Daylight);
             AmbientEquator = Color.Lerp(new Color(.018f, .026f, .044f), Color.Lerp(dayHorizon, new Color(.38f, .48f, .36f), .52f), Daylight);
             AmbientGround = Color.Lerp(new Color(.009f, .013f, .022f), new Color(.20f, .25f, .16f), Daylight);
 

@@ -55,9 +55,11 @@ Shader "LestingCraft/AtmosphericSky"
 
             float Density(float3 p, float hLocal, float along, bool detail)
             {
-                float low = saturate(hLocal / 10.0) * saturate((48.0 - hLocal) / 16.0);
-                float mid = saturate((hLocal - 44.0) / 12.0) * saturate((86.0 - hLocal) / 15.0) * .40;
-                float high = saturate((hLocal - 88.0) / 9.0) * saturate((122.0 - hLocal) / 13.0) * .26;
+                // Cumulus stack: flat-based lower deck, billowing mid deck and a thin high
+                // veil. Each deck is weighted so the cloud reads as a volume, not a flat slab.
+                float low = saturate(hLocal / 9.0) * saturate((46.0 - hLocal) / 15.0);
+                float mid = saturate((hLocal - 42.0) / 12.0) * saturate((84.0 - hLocal) / 16.0) * .46;
+                float high = saturate((hLocal - 86.0) / 8.0) * saturate((126.0 - hLocal) / 14.0) * .30;
                 float profile = max(max(low, mid), high);
                 if (profile <= 0) return 0;
 
@@ -65,8 +67,8 @@ Shader "LestingCraft/AtmosphericSky"
                 float2 rotated = mul(float2x2(.848, -.530, .530, .848), shifted.xz);
                 float3 uv = float3(rotated.x, hLocal * .82, rotated.y) * .0028;
                 float base = SAMPLE_TEXTURE3D_LOD(_CloudNoise, sampler_CloudNoise, uv, 0).r;
-                float threshold = .62 - _CloudCoverage * .30;
-                if (base < threshold - .08) return 0;
+                float threshold = .60 - _CloudCoverage * .36;
+                if (base < threshold - .10) return 0;
 
                 float shape = base;
                 if (detail)
@@ -80,12 +82,20 @@ Shader "LestingCraft/AtmosphericSky"
                     float micro = microWeight > .01
                         ? SAMPLE_TEXTURE3D_LOD(_CloudNoise, sampler_CloudNoise, uv * 5.17 + float3(.81, .22, .91), 0).r
                         : fine;
-                    float fMix = .22 * fineWeight;
-                    float mMix = .09 * microWeight;
+                    float fMix = .24 * fineWeight;
+                    float mMix = .10 * microWeight;
                     shape = base * (1.0 - fMix - mMix) + fine * fMix + micro * mMix;
-                    shape -= .045 * fineWeight * (1.0 - fine) * saturate((shape - threshold) * 7.0);
+                    // Erode the fringes so cloud edges fray instead of reading as cut-out blobs.
+                    shape -= (1.0 - shape) * (1.0 - fine) * .26 * fineWeight;
+                    // Billow the core: a larger-scale puff term swells dense centres.
+                    float billow = SAMPLE_TEXTURE3D_LOD(_CloudNoise, sampler_CloudNoise,
+                        uv * .53 + float3(.11, .37, .29), 0).r;
+                    shape += (billow - .5) * .22 * saturate(shape * 1.6);
                 }
-                return saturate((shape - threshold) * 5.2) * profile;
+                float density = saturate((shape - threshold) * 4.6) * profile;
+                // Flat base, domed top: taper the bottom so decks never start as a hard shelf.
+                density *= lerp(.45, 1.0, saturate(hLocal / 14.0));
+                return density;
             }
 
             // ------------------------------------------------------------------
@@ -261,9 +271,9 @@ Shader "LestingCraft/AtmosphericSky"
                 float3 sunDir = _EnvironmentSunDirection.y > -.025
                     ? _EnvironmentSunDirection.xyz : _EnvironmentMoonDirection.xyz;
                 float mu = clamp(dot(ray, sunDir), -1, 1);
-                int baseSteps = (int)clamp(_LCCloudSteps > 0 ? _LCCloudSteps : _CloudSteps, 16, 56);
+                int baseSteps = (int)clamp(_LCCloudSteps > 0 ? _LCCloudSteps : _CloudSteps, 16, 80);
                 // Increase step density toward low grazing angles where path length is longest!
-                int count = clamp((int)ceil(baseSteps * lerp(1.25, .90, saturate(ray.y * 2.5))), 16, 56);
+                int count = clamp((int)ceil(baseSteps * lerp(1.25, .90, saturate(ray.y * 2.5))), 16, 80);
                 float stepLength = (end - start) / count;
                 float transmittance = 1;
                 half3 clouds = 0;
@@ -277,7 +287,7 @@ Shader "LestingCraft/AtmosphericSky"
                 float forward = .85 * (1 - .70 * .70) / pow(max(.05, 1 + .70 * .70 - 2 * .70 * mu), 1.5)
                     + .15 * (1 - .25 * .25) / pow(max(.05, 1 + .25 * .25 + 2 * .25 * mu), 1.5);
 
-                [loop] for (int n = 0; n < 56; n++)
+                [loop] for (int n = 0; n < 80; n++)
                 {
                     if (n >= count || transmittance < .02) break;
                     float along = start + (n + jitter) * stepLength;
@@ -293,12 +303,15 @@ Shader "LestingCraft/AtmosphericSky"
                     float sunlight = exp(-(s1 + s2) * 3.4);
                     float powder = 1 - exp(-d * stepLength * .14);
                     float alpha = 1 - exp(-d * stepLength * .088);
-                    float silver = min(forward, 6.0) * (1 - d) * sunlight * powder * (.36 + .52 * saturate(mu)) * saturate(mu + .15);
+                    float silver = min(forward, 6.0) * (1 - d) * sunlight * powder * (.30 + .58 * saturate(mu)) * saturate(mu + .18);
                     float interior = saturate(hLocal / 40.0);
-                    half3 ambientLayer = ambient * lerp(.58, 1.12, interior);
+                    half3 ambientLayer = ambient * lerp(.40, 1.16, interior);
+                    // Thick cores stay cool and blue-grey; only sun-facing rims go warm, so the
+                    // cloud deck keeps volume instead of blowing out to flat white.
+                    half3 coreTint = lerp(half3(.70, .79, .94), half3(1, 1, 1), saturate(sunlight * 1.5));
                     half3 warm = lerp(half3(1, 1, 1), _EnvironmentSunColor.rgb * float3(1.16, .84, .56),
                         saturate(1 - _EnvironmentSunDirection.y * 3.0));
-                    half3 lighting = ambientLayer + direct * (sunlight * .60 + min(forward, 6.0) * .04) + silver * warm * .65;
+                    half3 lighting = ambientLayer * coreTint + direct * (sunlight * .55 + min(forward, 6.0) * .035) + silver * warm * .72;
                     lighting = lerp(lighting, background, (1 - exp(-along * .00028)) * .82);
                     clouds += lighting * alpha * transmittance;
                     transmittance *= 1 - alpha;

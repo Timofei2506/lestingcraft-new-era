@@ -108,15 +108,15 @@ namespace LestingCraft.Presentation
                 case Balanced:
                     return P(1, 1024, 2, 4, 8, 32, 16, 12, 20, false, 2, 24f, 40f);
                 case High:
-                    return P(2, 2048, 3, 8, 12, 48, 28, 24, 26, false, 3, 40f, 62f);
+                    return P(2, 2048, 3, 8, 12, 48, 32, 26, 26, false, 3, 40f, 62f);
                 case Ultra:
-                    return P(3, 4096, 4, 14, 18, 72, 44, 40, 30, true, 4, 52f, 78f);
+                    return P(3, 4096, 4, 14, 18, 72, 48, 34, 30, true, 4, 52f, 78f);
                 case Cinematic:
-                    return P(4, 4096, 4, 18, 22, 88, 60, 56, 34, true, 5, 64f, 96f);
+                    return P(4, 4096, 4, 18, 22, 88, 56, 42, 34, true, 5, 64f, 96f);
                 case Frontier:
-                    return P(4, 8192, 4, 22, 26, 100, 72, 68, 38, true, 5, 76f, 112f);
+                    return P(4, 8192, 4, 22, 26, 100, 60, 46, 38, true, 5, 76f, 112f);
                 default:
-                    return P(5, 8192, 4, 28, 32, 128, 84, 80, 42, true, 6, 92f, 140f);
+                    return P(5, 8192, 4, 28, 32, 128, 64, 48, 42, true, 6, 92f, 140f);
             }
         }
 

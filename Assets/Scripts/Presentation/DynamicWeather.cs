@@ -139,7 +139,8 @@ namespace LestingCraft.Presentation
             snowVelocity.y=-1.7f*look.Fall;
             var re=rain.emission;re.rateOverTime=outside*(shows?Mathf.Max(0f,effPrecip-effSnow)*1400:0f);
             var se=snow.emission;se.rateOverTime=outside*(shows?effSnow*80:0f);
-            float realmClouds=clouds;
+            // Keep a thin floor of cloud interest so the sky never reads as an empty gradient.
+            float realmClouds=Mathf.Lerp(.10f,1f,clouds);
             var light=AtmosphereLighting.At(Session.Data.clock,clouds,precipitation);light.Apply(sunlight,Session.Data.clock);
             sky.SetVector("_CloudOffset",CloudField.Offset(Session.Data.clock,Session.Data.seed,wind));sky.SetFloat("_CloudCoverage",realmClouds);sky.SetFloat("_CloudSteps",VisualSettings.Current.CloudSteps);
             Shader.SetGlobalFloat("_LCSunGlareWeather",1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.3f,.9f,realmClouds))*.95f);

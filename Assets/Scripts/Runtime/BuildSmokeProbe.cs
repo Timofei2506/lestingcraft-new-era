@@ -208,7 +208,7 @@ namespace LestingCraft.Runtime
             VisualSettings.Current.Ultra(); yield return null; yield return null; yield return new WaitForEndOfFrame();
             string ultraShot = Path.GetFullPath(Path.Combine(folder, "world-ultra.png")); ScreenCapture.CaptureScreenshot(ultraShot); yield return WaitForScreenshot(ultraShot);
             if (!ScreenshotReady(ultraShot) || !ScreenshotHasDetail(ultraShot) || failure != null) { Fail("Ultra graphics frame/runtime errors: " + failure); yield break; }
-            Debug.Log("[Smoke] ULTRA: 4096 shadows / 40 cloud steps / 32 volume steps / no hardware RT claim");
+            Debug.Log("[Smoke] ULTRA: 4096 shadows / 56 cloud steps / 42 volume steps / no hardware RT claim");
             // Reproducible in-world water fixture, not a painted reflection or a mock render.
             var savedPosition = Camera.main.transform.position; var savedRotation = Camera.main.transform.rotation;
             var pool = Vector3Int.FloorToInt(player.transform.position); var world = game.Session.World;

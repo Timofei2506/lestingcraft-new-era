@@ -139,13 +139,15 @@ namespace LestingCraft.Presentation
         static Vignette globalVignette;
 
         // Single source of truth for the natural-world grade. Editor bake and runtime agree.
-        public const float BloomThreshold = .92f;
-        public const float BloomIntensity = .32f;
+        // Restrained grade: the sky and clouds carry the drama, the grade stays out of the
+        // way. Exposure is near-neutral so highlights do not wash out and shadows keep detail.
+        public const float BloomThreshold = .95f;
+        public const float BloomIntensity = .24f;
         public const float BloomScatter = .70f;
-        public const float GradeContrast = 14f;
-        public const float GradeSaturation = 22f;
-        public const float GradeExposure = .26f;
-        public const float GradeVignette = .22f;
+        public const float GradeContrast = 16f;
+        public const float GradeSaturation = 17f;
+        public const float GradeExposure = .06f;
+        public const float GradeVignette = .20f;
 
         public static void ConfigureBaseVolume(VolumeProfile profile)
         {
