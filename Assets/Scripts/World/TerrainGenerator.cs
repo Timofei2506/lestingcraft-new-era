@@ -11,7 +11,7 @@ namespace LestingCraft.World
     // version 1 hash/noise and the Lestingia height field are unchanged.
     public static class TerrainGenerator
     {
-        public const int Version = 1;
+        public const int Version = 2;
         public static uint Hash(int x, int y, int z, int seed)
         {
             unchecked
@@ -30,10 +30,122 @@ namespace LestingCraft.World
             return math.lerp(math.lerp(Unit(ix, 0, iz, seed), Unit(ix + 1, 0, iz, seed), tx),
                 math.lerp(Unit(ix, 0, iz + 1, seed), Unit(ix + 1, 0, iz + 1, seed), tx), tz);
         }
+        // Realistic heightfield (generation 4): domain-warped fBm continents, ridged
+        // mountain ranges, carved river channels with elevated water levels and inland
+        // lake basins, plus a guaranteed spawn meadow at the origin. Mirrors
+        // Server/src/terrain-legacy.js operation for operation (float32 everywhere);
+        // the server validates fauna against the same heights and water levels.
+        struct GenFields { public float Wx, Wz, C, M, T, E; }
+
+        static float Smooth(float a, float b, float x)
+        {
+            float t = x < a ? 0f : x > b ? 1f : (x - a) / (b - a);
+            return t * t * (3 - 2 * t);
+        }
+
+        static float Fbm(float x, float z, int seed, int octaves)
+        {
+            float sum = 0f, amp = .5f, norm = 0f;
+            for (int i = 0; i < octaves; i++)
+            {
+                sum += amp * Noise(x, z, seed + i * 7919);
+                norm += amp;
+                x *= 2.03f; z *= 2.03f; amp *= .5f;
+            }
+            return sum / norm;
+        }
+
+        static GenFields Fields(int x, int z, int seed)
+        {
+            float wx = x + (Noise(x / 170f, z / 170f, seed ^ 7771) - .5f) * 120f;
+            float wz = z + (Noise(x / 170f, z / 170f, seed ^ 7787) - .5f) * 120f;
+            float c = Fbm(wx / 230f, wz / 230f, seed ^ 101, 4);
+            float m = Smooth(.56f, .74f, Fbm(wx / 280f, wz / 280f, seed ^ 404, 3));
+            float d = 1f - math.abs(2f * Noise(wx / 120f + 31.7f, wz / 120f + 11.3f, seed ^ 808) - 1f);
+            float chan = Smooth(.86f, .995f, d);
+            float elev = Smooth(.52f, .78f, Fbm(wx / 260f, wz / 260f, seed ^ 111, 2)) * 44f * (.3f + .7f * m);
+            return new GenFields { Wx = wx, Wz = wz, C = c, M = m, T = chan, E = elev };
+        }
+
+        static float LakeDepth(int x, int z, int seed)
+        {
+            int cx = (int)math.floor(x / 224f), cz = (int)math.floor(z / 224f);
+            float best = 0f;
+            for (int dz = -1; dz <= 1; dz++)
+                for (int dx = -1; dx <= 1; dx++)
+                {
+                    int a = cx + dx, b = cz + dz;
+                    uint h = Hash(a, 0, b, seed ^ 6060);
+                    if (h % 3 != 0) continue;
+                    int lx = a * 224 + 40 + (int)(h % 144), lz = b * 224 + 40 + (int)((h >> 8) % 144);
+                    int rad = 30 + (int)((h >> 16) % 26), dep = 4 + (int)((h >> 24) % 5);
+                    int ddx = x - lx, ddz = z - lz;
+                    float dist = (float)math.sqrt((float)(ddx * ddx + ddz * ddz));
+                    float tt = Smooth(0f, 1f, 1f - dist / rad);
+                    float v = dep * (tt * tt);
+                    if (v > best) best = v;
+                }
+            return best;
+        }
+
+        /// <summary>Surface water level at a column: sea/river/lake level, always an integer.</summary>
+        public static int WaterLevel(int x, int z, int seed)
+        {
+            var F = Fields(x, z, seed);
+            return 40 + (int)(F.E * F.T + .5f);
+        }
+
         public static int Height(int x, int z, int seed)
         {
-            float broad = Noise(x / 55f, z / 55f, seed), fine = Noise(x / 13f, z / 13f, seed ^ 731);
-            return 30 + (int)(broad * 32 + fine * 9);
+            var F = Fields(x, z, seed);
+            float h = 30f + F.C * 32f;
+            h += (Fbm(F.Wx / 41f, F.Wz / 41f, seed ^ 202, 3) - .5f) * 10f;
+            h += (Noise(x / 9f, z / 9f, seed ^ 303) - .5f) * 2.5f;
+            float r1 = 1f - math.abs(2f * Noise(F.Wx / 105f, F.Wz / 105f, seed ^ 505) - 1f);
+            float r2 = 1f - math.abs(2f * Noise(F.Wx / 38f, F.Wz / 38f, seed ^ 606) - 1f);
+            float ridge = r1 * .72f + r2 * .28f;
+            ridge = (ridge * ridge) * (ridge * ridge);
+            h += ridge * 88f * F.M * Smooth(.42f, .58f, F.C);
+            h -= LakeDepth(x, z, seed);
+            float sd = (float)math.sqrt((float)(x * x + z * z));
+            float st = 1f - Smooth(45f, 150f, sd);
+            h += (48f - h) * st;
+            if (F.T > 0f)
+            {
+                float bed = 40f + F.E * F.T - 2f;
+                h += (math.min(h, bed) - h) * F.T;
+            }
+            if (h < 6f) h = 6f; else if (h > 150f) h = 150f;
+            return (int)h;
+        }
+
+        /// <summary>Highest water surface touching this column from any side (own level included).</summary>
+        public static int FallCeiling(int x, int z, int seed, int wl)
+        {
+            int best = wl;
+            int n = WaterLevel(x + 1, z, seed); if (n > best) best = n;
+            n = WaterLevel(x - 1, z, seed); if (n > best) best = n;
+            n = WaterLevel(x, z + 1, seed); if (n > best) best = n;
+            n = WaterLevel(x, z - 1, seed); if (n > best) best = n;
+            return best;
+        }
+
+        /// <summary>True when this air cell is a falling sheet between river terraces:
+        /// a neighbour column's higher water surface reaches this height.</summary>
+        public static bool FallsAt(int x, int y, int z, int seed, int wl)
+        {
+            if (y > wl + 30) return false;
+            return (Height(x + 1, z, seed) < y && WaterLevel(x + 1, z, seed) >= y)
+                || (Height(x - 1, z, seed) < y && WaterLevel(x - 1, z, seed) >= y)
+                || (Height(x, z + 1, seed) < y && WaterLevel(x, z + 1, seed) >= y)
+                || (Height(x, z - 1, seed) < y && WaterLevel(x, z - 1, seed) >= y);
+        }
+
+        /// <summary>True when a horizontal neighbour drops at least 3 blocks below h (cliff faces).</summary>
+        public static bool Steep(int x, int z, int h, int seed)
+        {
+            return h - Height(x + 1, z, seed) >= 3 || h - Height(x - 1, z, seed) >= 3
+                || h - Height(x, z + 1, seed) >= 3 || h - Height(x, z - 1, seed) >= 3;
         }
 
         public static ushort Sample(int x, int y, int z, int seed)
@@ -58,7 +170,7 @@ namespace LestingCraft.World
                 float cave = Noise(x / 9f + y * .12f, z / 9f - y * .09f, seed ^ 910);
                 if (cave > .81f) return BlockRegistry.AirId;
             }
-            if (y == height) return height <= 41 ? BlockRegistry.SandId : height >= 64 ? BlockRegistry.SnowId : BlockRegistry.GrassId;
+            if (y == height) return height <= 41 ? BlockRegistry.SandId : height >= 92 ? BlockRegistry.SnowId : BlockRegistry.GrassId;
             if (y > height - 4) return BlockRegistry.DirtId;
             return Hash(x, y, z, seed) % 143 == 0 ? BlockRegistry.OreId : BlockRegistry.StoneId;
         }
@@ -117,8 +229,10 @@ namespace LestingCraft.World
             int h = TerrainGenerator.Height(wx, wz, Seed);
             var trees = BiomeGenerator.Trees(wx, wz, Seed, h);
             var biome = BiomeGenerator.At(wx, wz, Seed);
+            int wl = TerrainGenerator.WaterLevel(wx, wz, Seed);
+            int fallCeil = TerrainGenerator.FallCeiling(wx, wz, Seed, wl);
             for (int y = 0; y < ChunkData.SizeY; y++)
-                Blocks[ChunkData.IndexOf(x, y, z)] = BiomeGenerator.Column(wx, y, wz, Seed, h, trees, biome);
+                Blocks[ChunkData.IndexOf(x, y, z)] = BiomeGenerator.Column(wx, y, wz, Seed, h, trees, biome, wl, fallCeil);
         }
     }
 }

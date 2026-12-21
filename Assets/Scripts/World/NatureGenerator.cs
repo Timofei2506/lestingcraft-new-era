@@ -28,7 +28,7 @@ namespace LestingCraft.World
    {
     int a=cx+dx,b=cz+dz;uint h=TerrainGenerator.Hash(a,0,b,seed^33019);if((a!=0||b!=0)&&h%3!=0)continue;
     int ax=a*64+20+(int)(h%24),az=b*64+20+(int)((h>>8)%24);if(math.abs(x-ax)>29||math.abs(z-az)>23)continue;
-    int top=TerrainGenerator.Height(ax,az,seed);if(top<44||top>64)continue;int bottom=math.max(9,top-24);
+    int top=TerrainGenerator.Height(ax,az,seed);if(top<44||top>105)continue;int bottom=math.max(9,top-24);
     if(y<bottom-6||y>top+1)continue;float t=math.saturate((top-y)/(float)(top-bottom)),bend=4*t*(1-t);
     float px=ax+15*t+3*bend,pz=az+8*t-3*bend,radius=2.6f+t*1.1f;
     if(y>=bottom&&y<=top+1&&(x-px)*(x-px)+(z-pz)*(z-pz)<radius*radius)return true;
@@ -48,12 +48,13 @@ namespace LestingCraft.World
   }
   public static TreeColumn Trees(int x,int z,int seed,int height)
   {
-   var result=new TreeColumn{Base=height-16};if(height<40||height>68)return result;int cx=(int)math.floor(x/8f),cz=(int)math.floor(z/8f);
+   var result=new TreeColumn{Base=height-16};if(height<40||height>104)return result;int cx=(int)math.floor(x/8f),cz=(int)math.floor(z/8f);
    for(int dz=-1;dz<=1;dz++)for(int dx=-1;dx<=1;dx++)
    {
     int a=cx+dx,b=cz+dz;uint h=TerrainGenerator.Hash(a,0,b,seed^11549);int ax=a*8+1+(int)(h%6),az=b*8+1+(int)((h>>8)%6);
     float density=ForestDensity(ax,az,seed);if((h>>16)%1000>=density*920)continue;
-    int top=TerrainGenerator.Height(ax,az,seed);if(top<=42||top>=65||Entrance(ax,top,az,seed))continue;
+    int top=TerrainGenerator.Height(ax,az,seed);if(top<=42||top>=102||Entrance(ax,top,az,seed))continue;
+    if(math.abs(TerrainGenerator.Height(ax+2,az,seed)-top)>4||math.abs(TerrainGenerator.Height(ax-2,az,seed)-top)>4||math.abs(TerrainGenerator.Height(ax,az+2,seed)-top)>4||math.abs(TerrainGenerator.Height(ax,az-2,seed)-top)>4)continue;
     int kind=(int)((h>>20)%10),tall=kind<6?8+(int)((h>>4)%5):kind<8?11+(int)((h>>4)%5):13+(int)((h>>4)%6);
     int rx=x-ax,rz=z-az,dist=rx*rx+rz*rz;
     for(int dy=1;dy<=tall+4;dy++)
@@ -71,9 +72,9 @@ namespace LestingCraft.World
   public static ushort Column(int x,int y,int z,int seed,int height,TreeColumn trees)
   {
    if(y<0||y>=256)return 0;if(y==0)return 9;
-   if(y>height){if(y<=40)return 7;return trees.At(y);}
+   if(y>height){int wl=TerrainGenerator.WaterLevel(x,z,seed);if(y<=wl)return 7;if(y<=wl+30&&TerrainGenerator.FallsAt(x,y,z,seed,wl))return 7;return trees.At(y);}
    if(Cave(x,y,z,seed,height))return 0;
-   ushort raw=y==height?(height<=41?(ushort)6:height>=64?(ushort)14:(ushort)3):y>height-4?(ushort)2:TerrainGenerator.Hash(x,y,z,seed)%143==0?(ushort)13:(ushort)1;
+   ushort raw=y==height?(height<=41?(ushort)6:height>=92?(ushort)14:(ushort)3):y>height-4?(ushort)2:TerrainGenerator.Hash(x,y,z,seed)%143==0?(ushort)13:(ushort)1;
    return TerrainGenerator.Expanded(raw,x,y,z,seed,height);
   }
   public static ushort Sample(int x,int y,int z,int seed)

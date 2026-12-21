@@ -109,7 +109,9 @@ namespace LestingCraft.World
                     int density = TreeDensity(kind);
                     if ((t >> 16) % 1000 >= (uint)density) continue;
                     int top = TerrainGenerator.Height(ax, az, seed);
-                    if (top <= 42 || top >= 67 || NatureGenerator.Entrance(ax, top, az, seed)) continue;
+                    if (top <= 42 || top >= 102 || NatureGenerator.Entrance(ax, top, az, seed)) continue;
+                    if (math.abs(TerrainGenerator.Height(ax + 2, az, seed) - top) > 4 || math.abs(TerrainGenerator.Height(ax - 2, az, seed) - top) > 4
+                        || math.abs(TerrainGenerator.Height(ax, az + 2, seed) - top) > 4 || math.abs(TerrainGenerator.Height(ax, az - 2, seed) - top) > 4) continue;
                     bool pine = kind == BiomeKind.Taiga || kind == BiomeKind.LavenderHighlands;
                     int tall = pine ? 12 + (int)(t % 6) :
                                kind == BiomeKind.Marsh ? 6 + (int)(t % 3) :
@@ -152,11 +154,19 @@ namespace LestingCraft.World
 
         public static ushort Column(int x, int y, int z, int seed, int h, TreeColumn trees, BiomeKind kind)
         {
+            return Column(x, y, z, seed, h, trees, kind, int.MinValue, int.MinValue);
+        }
+
+        public static ushort Column(int x, int y, int z, int seed, int h, TreeColumn trees, BiomeKind kind, int wl, int fallCeil)
+        {
             if (y < 0 || y >= ChunkData.SizeY) return 0;
             if (y == 0) return 9;
             if (y > h)
             {
-                if (y <= 40) return kind == BiomeKind.GlacialTundra && y == 40 ? BlockRegistry.GlacialIceId : (ushort)7;
+                int water = wl == int.MinValue ? TerrainGenerator.WaterLevel(x, z, seed) : wl;
+                if (y <= water) return kind == BiomeKind.GlacialTundra && y == water ? BlockRegistry.GlacialIceId : (ushort)7;
+                int ceil = fallCeil == int.MinValue ? TerrainGenerator.FallCeiling(x, z, seed, water) : fallCeil;
+                if (y <= ceil && TerrainGenerator.FallsAt(x, y, z, seed, water)) return (ushort)7;
                 ushort treeBlock = y < h + 48 ? trees.At(y) : (ushort)0;
                 if (treeBlock == 5)
                 {
@@ -181,7 +191,7 @@ namespace LestingCraft.World
                         return y == h ? (ushort)34 : (ushort)33;
                     }
                     case BiomeKind.RockyHighlands:
-                        return y == h ? (h >= 62 ? (ushort)14 : (ushort)32) : (ushort)27;
+                        return y == h ? (h >= 92 ? (ushort)14 : (ushort)32) : (ushort)27;
                     case BiomeKind.CherryGrove:
                         return y == h ? (ushort)3 : (ushort)2;
                     case BiomeKind.RedMesa:
@@ -205,6 +215,17 @@ namespace LestingCraft.World
                         if (y == h && spur % 97 == 0) return 11;
                         return y == h ? BlockRegistry.LavenderTurfId : (ushort)2;
                     }
+                }
+            }
+            if (h > 41 && y >= h - 9 && TerrainGenerator.Steep(x, z, h, seed))
+            {
+                switch (kind)
+                {
+                    case BiomeKind.RedMesa: return (y + Div(x + z, 11)) % 3 == 0 ? (ushort)43 : BlockRegistry.RedMesaId;
+                    case BiomeKind.GlacialTundra: return BlockRegistry.GlacialIceId;
+                    case BiomeKind.VolcanicBasalt: return (ushort)10;
+                    case BiomeKind.RockyHighlands: return h >= 92 ? (ushort)1 : (ushort)32;
+                    default: return (ushort)1;
                 }
             }
             return NatureGenerator.Column(x, y, z, seed, h, trees);
