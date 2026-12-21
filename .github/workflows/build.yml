@@ -96,7 +96,9 @@ jobs:
       - name: Set up Unity Hub for licensing only
         uses: buildalon/unity-setup@v2
         with:
-          hub-version: 3.12.0
+          # Unity dropped the versioned Hub installer URLs (hub/<ver>/...404s);
+          # "prod" resolves to the rolling hub/prod/UnityHubSetup-x64.exe.
+          hub-version: prod
           auto-update-hub: false
           unity-version: None
           version-file: None
