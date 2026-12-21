@@ -44,7 +44,7 @@ jobs:
           check mote-compile mcs -langversion:7.2 -out:/tmp/mote-check.exe Assets/Scripts/Presentation/MoteField.cs Tools/check_mote_field_core.cs
           check mote-run mono /tmp/mote-check.exe
           check precipitation-compile mcs -langversion:7.2 -out:/tmp/precipitation-check.exe Assets/Scripts/Presentation/PrecipitationLook.cs Tools/check_precipitation_look_core.cs
-          check precipitation-run mono /tmp/precipitation-run.exe
+          check precipitation-run mono /tmp/precipitation-check.exe
           check quality-compile mcs -langversion:7.2 -out:/tmp/quality-check.exe Assets/Scripts/Presentation/VisualQualityPolicy.cs Tools/check_quality_policy_core.cs
           check quality-run mono /tmp/quality-check.exe
           check surface-compile mcs -langversion:7.2 -out:/tmp/surface-sounds-check.exe Assets/Scripts/Gameplay/Weapons.cs Assets/Scripts/Gameplay/BodyPart.cs Assets/Scripts/Gameplay/ExpandedContent.cs Assets/Scripts/Gameplay/Equipment.cs Assets/Scripts/Gameplay/Inventory.cs Assets/Scripts/Gameplay/CraftingTable.cs Assets/Scripts/Gameplay/FurnaceState.cs Assets/Scripts/Presentation/SurfaceSounds.cs Tools/check_surface_sounds_core.cs
