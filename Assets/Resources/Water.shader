@@ -222,7 +222,8 @@ Shader "LestingCraft/Water"
                 half rd=saturate(dot(reflect(-view,n),sun.direction));
                 half path=pow(rd,10)*.22+pow(rd,80)*1.05;
                 half sparkle=saturate(.62+na.x*1.25+nb.y*1.05);
-                half glitter=path*sparkle*sparkle*nl*sun.shadowAttenuation*sky;
+                float lowSun=saturate(1-max(0.0,_EnvironmentSunDirection.y)*3.0);
+                half glitter=path*sparkle*sparkle*nl*sun.shadowAttenuation*sky*(1+lowSun*1.7);
                 half3 color=lerp(refracted,reflected,fresnel)+sun.color*(spec+glitter);
                 half foamNoise=saturate(.5+na.x*.34+nb.y*.27+
                     sin(dot(i.ws.xz,float2(3.7,2.3))-time*.9)*.12);

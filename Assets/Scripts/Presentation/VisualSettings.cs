@@ -145,7 +145,7 @@ namespace LestingCraft.Presentation
         public const float GradeContrast = 14f;
         public const float GradeSaturation = 22f;
         public const float GradeExposure = .26f;
-        public const float GradeVignette = .06f;
+        public const float GradeVignette = .22f;
 
         public static void ConfigureBaseVolume(VolumeProfile profile)
         {

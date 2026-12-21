@@ -12,7 +12,7 @@ namespace LestingCraft.Presentation
         public SurvivalSession Session;
         Camera cameraView;Material fog;GameObject fogPlane;ParticleSystem rain,snow,motes;float timer;Light sunlight;Material sky;
         MoteKind lastMoteKind=MoteKind.None;PrecipitationStyle lastPrecipStyle=(PrecipitationStyle)(-1);
-        float clouds,precipitation,wind,wetness,snowAmount,submerged;
+        float clouds,precipitation,wind,wetness,snowAmount,submerged,fogHeight=44;
         readonly Dictionary<Vector3,GameObject> fires=new Dictionary<Vector3,GameObject>();
         public WeatherSample Sample {get;private set;}
         public void Initialize(SurvivalSession session,Camera view)
@@ -150,10 +150,18 @@ namespace LestingCraft.Presentation
             Shader.SetGlobalVector("_LCStormGleam",Vector4.zero);
 
             UpdateMotes(0f);
-            fog.SetFloat("_Density",AtmosphereProfile.Density(effPrecip,submerged));
+            // Ground mist pools at the local terrain/water surface (valleys, lakes, broad rivers),
+            // strongest in calm golden light and when the viewer stands inside the layer.
+            float elev=light.SunDirection.y;
+            float golden=(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.04f,.48f,elev)))*light.Daylight;
+            float targetFog=Mathf.Clamp(Mathf.Max(TerrainGenerator.Height(cell.x,cell.z,Session.Data.seed),TerrainGenerator.WaterLevel(cell.x,cell.z,Session.Data.seed))+2,8,160);
+            fogHeight=Mathf.Lerp(fogHeight,targetFog,1-Mathf.Exp(-dt*.6f));
+            float mist=golden*(1-precipitation)*(1-clouds*.45f);
+            mist*=1+Mathf.Clamp01((fogHeight+8-cameraView.transform.position.y)/8)*.8f;
+            fog.SetFloat("_Density",AtmosphereProfile.Density(effPrecip,submerged,mist));
             fog.SetFloat("_Steps",VisualSettings.Current.FogSteps);
             fog.SetColor("_FogTint",Color.Lerp(light.Horizon,light.DeepWater*2,submerged));fog.SetFloat("_Submerged",submerged);
-            Shader.SetGlobalFloat("_FogHeight",44);
+            Shader.SetGlobalFloat("_FogHeight",fogHeight);
             float height=Mathf.Tan(cameraView.fieldOfView*Mathf.Deg2Rad*.5f)*2;
             fogPlane.transform.localScale=new Vector3(height*cameraView.aspect*1.01f,height*1.01f,1);
             timer+=dt;if(timer>2){timer=0;RefreshFires();}
