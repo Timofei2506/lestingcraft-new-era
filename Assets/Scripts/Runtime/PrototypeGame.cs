@@ -17,11 +17,12 @@ namespace LestingCraft.Runtime
     [Serializable] class CreateRoomRequest { public string ownerKey; public int seed, version = 1, rulesVersion = GameRules.Version, mode; }
 
     /// <summary>
-    /// Game hub: bootstrap, the PLAY/EXIT main menu (the only UI left after the
-    /// foundation cleanup), world/session lifecycle and the room-client protocol.
-    /// Story, space flight, realms, bosses and the old HUD/market systems that used
-    /// to hang off this class were removed; multiplayer (LAN + published rooms)
-    /// lives in PrototypeGame.Multiplayer.cs and stays reachable from code/tests.
+    /// Game hub: bootstrap, the PLAY/EXIT main menu (the only UI in the foundation
+    /// build), world/session lifecycle and the room-client protocol.
+    /// Story, space flight, realms and the old market systems that used to hang off
+    /// this class were removed, and there is deliberately no in-game HUD (no hotbar,
+    /// vitals, crosshair or inventory/crafting windows). Multiplayer (LAN + published
+    /// rooms) lives in PrototypeGame.Multiplayer.cs and stays reachable from code/tests.
     /// </summary>
     public sealed partial class PrototypeGame : MonoBehaviour
     {
@@ -33,7 +34,7 @@ namespace LestingCraft.Runtime
         string endpoint = "", code = "", playerName = "Player", seedText = "2506", status = "", selfId = "", lastError = "";
         int selectedMode; SessionSave resumeSave;
         bool paused = true, busy, online, leaving, saveAcknowledged;
-        VoxelWorld world; FirstPersonController player; RoomClient client; GameHud hud;
+        VoxelWorld world; FirstPersonController player; RoomClient client;
         long revision; float lastPosition, previousYaw, lastHeartbeat; Vector3 previousPosition; bool sentPosition; int previousEquipment;
         Material avatarMaterial;
         NetPacket pendingWelcome;
@@ -209,11 +210,6 @@ namespace LestingCraft.Runtime
             Session.Initialize(this, world, player, selectedMode, savedPlayer, resumeSave, clock);
             resumeSave = null;
             obj.AddComponent<LocalPlayerAppearance>().Initialize(this);
-            if (hud) Destroy(hud.gameObject);
-            var hudObject = new GameObject("GameHud");
-            hud = hudObject.AddComponent<GameHud>();
-            hud.Attach(this, Session);
-
             if (Session.Vitals.dead || Session.Data.campaign.runEnded)
             {
                 if (Session.Data.campaign.runEnded) StartCoroutine(RunEndedReturnToMenu());
@@ -320,13 +316,8 @@ namespace LestingCraft.Runtime
             if (player) player.Active = locked;
         }
 
-        public bool InventoryOpen=>hud&&hud.Open;
-
-        internal void OnHudInventoryChanged(bool open){ if(InWorld&&!paused) SetCursor(!open); }
-
         public void TogglePause()
         {
-            if (InventoryOpen) { hud.SetOpen(false); return; }
             if (!world || Session && (Session.Vitals.dead || Session.Data.campaign.runEnded)) return;
             paused = !paused; SetCursor(!paused);
         }

@@ -127,6 +127,11 @@ namespace LestingCraft.Runtime
             Vector2 rawMove=keyboard!=null?new Vector2((keyboard.dKey.isPressed?1f:0f)-(keyboard.aKey.isPressed?1f:0f),(keyboard.wKey.isPressed?1f:0f)-(keyboard.sKey.isPressed?1f:0f)):Vector2.zero;
             if(rawMove.sqrMagnitude>1f)rawMove.Normalize();
 
+            // Esc toggles pause (cursor lock/release only — the foundation build has
+            // no HUD or pause menu; the PLAY/EXIT main menu is the only UI). This must
+            // run before the Active gate below, since pausing clears Active.
+            if(escPressed&&Game)Game.TogglePause();
+
             // Single-world gate: inert in menus and while paused; active only in a ready world.
             if(!Active||!World.Ready){Sprinting=false;HasTarget=false;if(Game.Session)Game.Session.ResetMining();return;}
 
