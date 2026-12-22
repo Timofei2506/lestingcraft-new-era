@@ -323,6 +323,7 @@ namespace LestingCraft.Runtime
             BuildSettings(settingsScreen);
             multiScreen.SetActive(false);
             settingsScreen.SetActive(false);
+            RefreshTabs();
 
             menuFooter = Rect(menuRoot.transform, new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(-600, -432), new Vector2(600, -398)).gameObject;
             Label(menuFooter.transform, "v1.0 • одно естественное мирное пространство", bodyFont, 20, UiTheme.TextDim, TextAnchor.MiddleCenter,
@@ -344,8 +345,28 @@ namespace LestingCraft.Runtime
             singleScreen.SetActive(key == "single");
             multiScreen.SetActive(key == "multi");
             settingsScreen.SetActive(key == "settings");
+            RefreshTabs();
             if (key == "multi") RefreshServers();
             if (key == "settings") RefreshSettings();
+        }
+
+        /// <summary>
+        /// The active tab is filled with the steel accent and reads with dark text;
+        /// inactive tabs stay flat blue-gray. Without this the tab bar has no state.
+        /// </summary>
+        void RefreshTabs()
+        {
+            foreach (var key in new[] { "single", "multi", "settings" })
+            {
+                var tab = menuTabBar.transform.Find("Tab_" + key);
+                if (!tab) continue;
+                var btn = tab.GetComponent<Button>();
+                var fill = btn != null ? btn.targetGraphic as Image : null;
+                var label = tab.GetComponentInChildren<Text>();
+                bool active = currentTab == key;
+                if (fill) fill.color = active ? UiTheme.Accent : UiTheme.PanelAlt;
+                if (label) label.color = active ? UiTheme.Panel : UiTheme.Text;
+            }
         }
 
         // ------------------------------------------------------------ singleplayer
