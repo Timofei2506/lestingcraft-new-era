@@ -102,6 +102,29 @@ namespace LestingCraft.Runtime
             if (!game.Session.Living || !game.Session.Living.Enabled || game.Session.Vitals.body.hp == null || game.Session.Vitals.body.hp.Length != 6)
             { Fail("Living-world runtime systems missing: living=" + (game.Session.Living != null) + ", livingEnabled=" + (game.Session.Living && game.Session.Living.Enabled) + ", bodyZones=" + (game.Session.Vitals.body.hp == null ? -1 : game.Session.Vitals.body.hp.Length)); yield break; }
             Debug.Log("[Smoke] FOUNDATION: rules" + GameRules.Version + ", content" + livingWorld.ContentVersion + ", complete PBR arrays=" + SurfaceLayers.Names.Length + " layers, six saved body zones");
+            // Esc pause menu: it must really open, and every action must have a positive
+            // RectTransform size. An inverted offset pair (min above max) renders nothing,
+            // which is exactly how the first version of this menu shipped.
+            game.TogglePause();
+            yield return null; yield return null;
+            var pauseCanvas = GameObject.Find("PauseMenu");
+            var pauseButtons = GameObject.Find("PauseButtons");
+            if (!game.Paused || !pauseCanvas || !pauseCanvas.activeSelf || !pauseButtons)
+            { Fail("Esc pause menu did not open."); yield break; }
+            int sizedPauseActions = 0;
+            foreach (Transform child in pauseButtons.transform)
+            {
+                var crt = child as RectTransform;
+                if (crt && crt.rect.width > .5f && crt.rect.height > .5f) sizedPauseActions++;
+            }
+            if (sizedPauseActions != 4) { Fail("Esc pause actions are degenerate: " + sizedPauseActions + "/4 have a real size."); yield break; }
+            string pauseShot = Path.Combine(folder, "pause.png"); ScreenCapture.CaptureScreenshot(pauseShot);
+            yield return WaitForScreenshot(pauseShot);
+            if (!ScreenshotReady(pauseShot) || !ScreenshotHasDetail(pauseShot)) { Fail("Esc pause screenshot write/detail."); yield break; }
+            Debug.Log("[Smoke] PAUSE: Esc menu opens with 4 sized actions, status line and screenshot");
+            game.TogglePause();
+            yield return null; yield return null;
+            if (game.Paused) { Fail("Esc pause menu did not close."); yield break; }
             var player = game.Session.Player; player.enabled = false;
             Camera.main.transform.localRotation = Quaternion.Euler(10, 35, 0);
             var fireCell = Vector3Int.FloorToInt(player.transform.position + new Vector3(1, 0, 2)); game.Session.World.Edit(fireCell.x, fireCell.y, fireCell.z, 15);

@@ -790,13 +790,13 @@ namespace LestingCraft.Runtime
             pauseButtons.transform.SetParent(inner.transform, false);
             Stretch(pauseButtons.GetComponent<RectTransform>());
 
-            Button(pauseButtons.transform, "ПРОДОЛЖИТЬ", bodyFont, 28, new Vector2(0, 1), new Vector2(0, 1), new Vector2(40, -130), new Vector2(580, -176),
+            Button(pauseButtons.transform, "ПРОДОЛЖИТЬ", bodyFont, 28, new Vector2(0, 1), new Vector2(0, 1), new Vector2(40, -176), new Vector2(580, -130),
                    () => SetPaused(false), UiTheme.Accent, UiTheme.AccentHot);
-            Button(pauseButtons.transform, "СОХРАНИТЬ", bodyFont, 26, new Vector2(0, 1), new Vector2(0, 1), new Vector2(40, -196), new Vector2(580, -240),
+            Button(pauseButtons.transform, "СОХРАНИТЬ", bodyFont, 26, new Vector2(0, 1), new Vector2(0, 1), new Vector2(40, -240), new Vector2(580, -196),
                    () => SaveFromPause(), UiTheme.PanelAlt, UiTheme.Line);
-            Button(pauseButtons.transform, "НАСТРОЙКИ", bodyFont, 26, new Vector2(0, 1), new Vector2(0, 1), new Vector2(40, -258), new Vector2(580, -302),
+            Button(pauseButtons.transform, "НАСТРОЙКИ", bodyFont, 26, new Vector2(0, 1), new Vector2(0, 1), new Vector2(40, -302), new Vector2(580, -258),
                    () => OpenPauseSettings(), UiTheme.PanelAlt, UiTheme.Line);
-            Button(pauseButtons.transform, "ВЫЙТИ В ГЛАВНОЕ МЕНЮ", bodyFont, 26, new Vector2(0, 1), new Vector2(0, 1), new Vector2(40, -320), new Vector2(580, -364),
+            Button(pauseButtons.transform, "ВЫЙТИ В ГЛАВНОЕ МЕНЮ", bodyFont, 26, new Vector2(0, 1), new Vector2(0, 1), new Vector2(40, -364), new Vector2(580, -320),
                    () => ExitToMenu(), UiTheme.PanelAlt, UiTheme.Danger);
 
             pauseStatus = Label(inner.transform, "", bodyFont, 20, UiTheme.TextDim, TextAnchor.MiddleCenter);
@@ -931,7 +931,7 @@ namespace LestingCraft.Runtime
 
             hudHint = Label(hudRoot.transform, "ESC — меню", bodyFont, 18, UiTheme.TextDim, TextAnchor.LowerRight);
             hudHint.rectTransform.anchorMin = new Vector2(1, 0); hudHint.rectTransform.anchorMax = new Vector2(1, 0);
-            hudHint.rectTransform.offsetMin = new Vector2(-200, -40); hudHint.rectTransform.offsetMax = new Vector2(-20, -14);
+            hudHint.rectTransform.offsetMin = new Vector2(-200, 14); hudHint.rectTransform.offsetMax = new Vector2(-20, 40);
         }
 
         // ----------------------------------------------------------------- update
