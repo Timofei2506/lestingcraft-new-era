@@ -59,7 +59,6 @@ namespace LestingCraft.Runtime
         // Generic room-client send for every kept packet type; the wire protocol
         // is unchanged (the historical story-era name was misleading).
         public void SendPacket(NetPacket p) { if (client && client.Connected) client.Send(p); }
-        public void SendAnimalHit(string animal, int weapon, int requestId) { if (client && client.Connected) client.Send(new NetPacket { type = "animal_hit", animal = animal, weapon = weapon, requestId = requestId }); }
         public void SendSave(PlayerSave save, bool force = false)
         {
             if (client && client.Connected) client.Send(new NetPacket { type = "state", save = save, force = force });
@@ -432,7 +431,7 @@ namespace LestingCraft.Runtime
                     {
                         revision = packet.rev;
                         if (packet.edits != null) foreach (var edit in packet.edits) world.Edit(edit.x, edit.y, edit.z, (ushort)edit.block);
-                        if (Session) { Session.Living.Apply(packet); Session.Animals.Apply(packet); }
+                        if (Session) Session.Living.Apply(packet);
                         if (packet.players != null) foreach (var peer in packet.players) SetAvatar(peer);
                         break;
                     }
@@ -456,10 +455,8 @@ namespace LestingCraft.Runtime
                     }
                     break;
                 case "living_saved": case "living": if (Session) Session.Living.Apply(packet); break;
-                case "animal_hit": if (Session) Session.Animals.Apply(packet); break;
                 case "player":
                     if (Session) Session.Living.Apply(packet);
-                    if (Session) Session.Animals.Apply(packet);
                     SetAvatar(new NetPlayer { id = packet.id, name = packet.name, x = packet.x, y = packet.y, z = packet.z, yaw = packet.yaw, offhand = packet.offhand, weapon = packet.weapon, equipment = packet.equipment });
                     break;
                 case "leave":
@@ -480,7 +477,7 @@ namespace LestingCraft.Runtime
                     if (Session)
                     {
                         if (string.IsNullOrEmpty(packet.code) || packet.code == "edit") Session.RejectEdit(packet.message);
-                        else { Session.Notice = packet.message; if (packet.code == "animal_hit") Session.Animals.Reject(packet.requestId); }
+                        else Session.Notice = packet.message;
                     }
                     break;
             }
@@ -491,7 +488,6 @@ namespace LestingCraft.Runtime
             InLobby = false;
             StartWorld(packet.seed, true, packet.save, packet.clock > 0 ? packet.clock : 420);
             revision = packet.rev;
-            Session.Animals.Apply(packet);
             if (packet.campaign != null) Session.Data.campaign = packet.campaign;
             if (packet.runEnded) { Session.ServerRunEnded = true; Session.Data.campaign.runEnded = true; HandlePlayerDeath(); }
             if (packet.edits != null) foreach (var edit in packet.edits) world.Edit(edit.x, edit.y, edit.z, (ushort)edit.block);

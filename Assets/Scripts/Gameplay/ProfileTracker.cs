@@ -10,7 +10,6 @@ namespace LestingCraft.Gameplay
         SurvivalSession s;float tick,walk,sprint;Vector3 previous;bool hasPosition;
         public void Initialize(SurvivalSession session){s=session;}
         public void Add(string key,int value=1,bool maximum=false){ /* cloud profile tracking removed */ }
-        public void Kill(AnimalLoot loot){Add("kills");Add("kill_"+(loot.meat==1?1:loot.meat==3?0:2));}
         void Update()
         {
             if(!s||!s.World.Ready||s.Creative||s.Vitals.dead){hasPosition=false;return;}

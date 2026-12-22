@@ -62,7 +62,6 @@ namespace LestingCraft.Runtime
             foreach (MeshRenderer r in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None)) { if (r) renderers++; }
             foreach (MeshCollider c in FindObjectsByType<MeshCollider>(FindObjectsSortMode.None)) { if (c) colliders++; }
             meshes = Resources.FindObjectsOfTypeAll<Mesh>().Length;
-            int animals = game && game.Session && game.Session.Animals ? game.Session.Animals.Animals.Count : 0;
             const int dimension = 0;
             int viewDistance = VisualSettings.Current != null ? VisualSettings.Current.ViewDistance : 0;
 
@@ -77,7 +76,6 @@ namespace LestingCraft.Runtime
                 .Append(" renderers=").Append(renderers)
                 .Append(" meshColliders=").Append(colliders)
                 .Append(" meshesAlive=").Append(meshes)
-                .Append(" animals=").Append(animals)
                 .Append(" screen=").Append(Screen.width).Append('x').Append(Screen.height)
                 .Append(" gpu=").Append(SystemInfo.graphicsDeviceName)
                 .Append(" vramMB=").Append(SystemInfo.graphicsMemorySize);

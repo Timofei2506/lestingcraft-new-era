@@ -13,7 +13,7 @@ namespace LestingCraft.Gameplay
         public LivingWorld Living {get;private set;}
         public BowCombat Bow {get;private set;}
         public ProfileTracker Progress {get;private set;}
-        public WildlifeManager Animals {get;private set;}public DynamicWeather Weather {get;private set;}public bool Sheltered {get;private set;}
+        public DynamicWeather Weather {get;private set;}public bool Sheltered {get;private set;}
         public bool Creative=>Mode==GameMode.Creative;public GameMode Mode=>(GameMode)Data.mode;
         public Inventory Inventory=>Data.player.inventory;public SurvivalState Vitals=>Data.player.survival;
         public string Notice="";public bool Pending=>pending||(Living&&Living.Pending);public float MiningProgress {get;private set;}
@@ -34,7 +34,6 @@ namespace LestingCraft.Gameplay
             Living=gameObject.AddComponent<LivingWorld>();Living.Initialize(this);
             Bow=gameObject.AddComponent<BowCombat>();Bow.Session=this;
             Progress=gameObject.AddComponent<ProfileTracker>();Progress.Initialize(this);
-            Animals=gameObject.AddComponent<WildlifeManager>();Animals.Initialize(this);
             Weather=gameObject.AddComponent<DynamicWeather>();Weather.Initialize(this,player.Camera);wasDead=Vitals.dead;UpdateGrave();
         }
 
@@ -86,7 +85,7 @@ namespace LestingCraft.Gameplay
         {
             if(pending||Vitals.dead||Data.campaign.runEnded)return;var item=Items.Get(Inventory.Active.item);
             ushort placeBlock=PlaceableBlockForItem(Inventory.Active.item);
-if(placeBlock==0||Inventory.Active.count<=0)return;if(Living&&Living.Overlaps(cell)){Notice="Здесь житель или кот";return;}if(Animals&&Animals.Overlaps(cell)){Notice="Здесь животное";return;}
+if(placeBlock==0||Inventory.Active.count<=0)return;if(Living&&Living.Overlaps(cell)){Notice="Здесь житель или кот";return;}
             if(World.GetBlock(cell.x,cell.y,cell.z)!=0&&World.GetBlock(cell.x,cell.y,cell.z)!=7){Notice="Место занято";return;}
             pending=true;pendingCell=cell;drop=0;spend=Creative?0:item.Id;toolSlot=-1;Game.RequestEdit(cell,placeBlock);
         }
@@ -224,10 +223,11 @@ if(placeBlock==0||Inventory.Active.count<=0)return;if(Living&&Living.Overlaps(ce
             grave=new GameObject("Your recoverable grave");
             grave.transform.SetParent(transform);
             grave.transform.position=new Vector3(Data.player.graveX,Data.player.graveY-.1f,Data.player.graveZ);
-            LestingCraft.Presentation.BossSculpture.Build(
-                grave.transform,
-                BossSculpts.MemorialGrave(Data.seed),
-                LestingCraft.Presentation.BossSculpture.SharedVoxelMaterial());
+            var marker=new GameObject("Grave marker",typeof(MeshFilter),typeof(MeshRenderer));
+            marker.transform.SetParent(grave.transform,false);
+            marker.GetComponent<MeshFilter>().sharedMesh=VoxelItemModels.MeshFor(36);
+            marker.GetComponent<MeshRenderer>().sharedMaterial=Resources.Load<Material>("Generated/VoxelObjects");
+            marker.transform.localScale=Vector3.one*.7f;
             var light=grave.AddComponent<Light>();light.type=LightType.Point;light.color=new Color(.55f,.82f,1f);light.range=5f;light.intensity=1.25f;
         }
         public void Checkpoint()
@@ -238,7 +238,6 @@ if(placeBlock==0||Inventory.Active.count<=0)return;if(Living&&Living.Overlaps(ce
             {
                 Data.living=Living.Save();
                 Data.blocks=World.ExportAllMergedEdits(Data.blocks);
-                if(Animals)Data.wildlife=Animals.Save();
                 LocalSave.Store(Data);
             }
         }

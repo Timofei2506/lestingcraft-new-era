@@ -151,7 +151,7 @@ namespace LestingCraft.Presentation
             bool walking = keyboard != null && (keyboard.wKey.isPressed || keyboard.aKey.isPressed || keyboard.sKey.isPressed || keyboard.dKey.isPressed);
             phase += Time.deltaTime * (walking ? (player.Sprinting ? 11.5f : 7.8f) : 1.6f);
             var mouse = Mouse.current;
-            if (mouse != null && (mouse.rightButton.wasPressedThisFrame || mouse.leftButton.isPressed && (player.HasTarget || player.TargetingAnimal) && strike <= 0))
+            if (mouse != null && (mouse.rightButton.wasPressedThisFrame || mouse.leftButton.isPressed && player.HasTarget && strike <= 0))
                 strike = 1;
             strike = Mathf.MoveTowards(strike, 0, Time.deltaTime * 4.2f);
             Pose(walking ? .011f : .0025f);

@@ -19,7 +19,6 @@ namespace LestingCraft.Runtime
         public float GravityScale = 1f;
         public ushort Selected=BlockRegistry.StoneId;
         CharacterController controller;
-        public bool TargetingAnimal {get;private set;}
         public bool HasTarget {get;private set;}
         public VoxelRaycast.Hit Target {get;private set;}
         float pitch,vertical;
@@ -105,7 +104,7 @@ namespace LestingCraft.Runtime
 
         void Update()
         {
-            TargetingAnimal=false;if(Game&&Game.Session&&Game.Session.Living)Game.Session.Living.Hint="";
+            if(Game&&Game.Session&&Game.Session.Living)Game.Session.Living.Hint="";
             // Touch controls were part of the removed HUD; Android players use the on-screen
             // system keyboard/mouse layer provided by the OS for now (no custom HUD per brief).
             var keyboard=Keyboard.current;var mouse=Mouse.current;
@@ -327,8 +326,6 @@ namespace LestingCraft.Runtime
             Target=target;
             if(Game.Session.Creative&&HasTarget&&mmbPressed){int id=World.GetBlock(target.Cell.x,target.Cell.y,target.Cell.z);Game.Session.Inventory.slots[Game.Session.Inventory.selected]=new ItemStack{item=id==18?120:id,count=64};Game.Session.Inventory.revision++;}
             if(Game.Session.Inventory.Active.item==164&&!rmbPressed){HasTarget=false;Game.Session.ResetMining();if(lmbPressed)Game.Session.Bow.Fire();return;}
-            if(Game.Session.Animals&&Game.Session.Animals.Intersect(new Ray(Camera.transform.position,Camera.transform.forward),HasTarget?target.Distance:6,out var animalId))
-            {TargetingAnimal=true;HasTarget=false;Game.Session.ResetMining();if(lmbHeld)Game.Session.Animals.Attack(animalId);return;}
             bool place=rmbPressed;
             if(place)
             {

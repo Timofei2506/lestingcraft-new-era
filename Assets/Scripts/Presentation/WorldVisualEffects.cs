@@ -10,7 +10,7 @@ namespace LestingCraft.Presentation
     /// World-space gameplay & atmospheric VFX rig (never parented under ViewCamera so
     /// FirstPersonHands renderer counts remain untouched):
     /// - 3D crescent weapon slash arc on melee swings
-    /// - Hot metallic/mineral impact spark bursts when mining rock/ore/crystal or hitting bosses
+    /// - Hot metallic/mineral impact spark bursts when mining rock/ore/crystal or hitting hard rock
     /// - Live flickering flame & rising sparks on held/offhand torches in world space
     /// - Biome-aware ambient atmosphere motes (fireflies at night, Cherenkov embers, alien spores, cinders)
     /// </summary>

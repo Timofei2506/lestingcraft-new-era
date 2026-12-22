@@ -35,12 +35,10 @@ jobs:
           check multiplayer-run mono /tmp/multiplayer-check.exe
           check crafting-compile mcs -langversion:7.2 -out:/tmp/crafting-check.exe Assets/Scripts/Gameplay/Weapons.cs Assets/Scripts/Gameplay/BodyPart.cs Assets/Scripts/Gameplay/ExpandedContent.cs Assets/Scripts/Gameplay/Equipment.cs Assets/Scripts/Gameplay/Inventory.cs Assets/Scripts/Gameplay/CraftingTable.cs Assets/Scripts/Gameplay/FurnaceState.cs Tools/check_crafting_core.cs
           check crafting-run mono /tmp/crafting-check.exe
-          check expanded-compile mcs -langversion:7.2 -out:/tmp/expanded-check.exe Assets/Scripts/Gameplay/Weapons.cs Assets/Scripts/Gameplay/BodyPart.cs Assets/Scripts/Gameplay/ExpandedContent.cs Assets/Scripts/Gameplay/Equipment.cs Assets/Scripts/Gameplay/Inventory.cs Assets/Scripts/Gameplay/CraftingTable.cs Assets/Scripts/Gameplay/FurnaceState.cs Assets/Scripts/Gameplay/WildlifeSimulation.cs Tools/check_expanded_core.cs
+          check expanded-compile mcs -langversion:7.2 -out:/tmp/expanded-check.exe Assets/Scripts/Gameplay/Weapons.cs Assets/Scripts/Gameplay/BodyPart.cs Assets/Scripts/Gameplay/ExpandedContent.cs Assets/Scripts/Gameplay/Equipment.cs Assets/Scripts/Gameplay/Inventory.cs Assets/Scripts/Gameplay/CraftingTable.cs Assets/Scripts/Gameplay/FurnaceState.cs Tools/check_expanded_core.cs
           check expanded-run mono /tmp/expanded-check.exe
           check skylight-compile mcs -langversion:7.2 -out:/tmp/skylight-check.exe Assets/Scripts/Gameplay/ExpandedContent.cs Assets/Scripts/World/BlockRegistry.cs Assets/Scripts/World/ChunkData.cs Assets/Scripts/World/VoxelSkylight.cs Tools/check_skylight_core.cs
           check skylight-run mono /tmp/skylight-check.exe
-          check ultra-compile mcs -langversion:7.2 -out:/tmp/ultra-wildlife-check.exe Assets/Scripts/Gameplay/Weapons.cs Assets/Scripts/Gameplay/BodyPart.cs Assets/Scripts/Gameplay/ExpandedContent.cs Assets/Scripts/Gameplay/WildlifeSimulation.cs Assets/Scripts/Presentation/SurfaceLayers.cs Tools/check_ultra_wildlife_core.cs
-          check ultra-run mono /tmp/ultra-wildlife-check.exe
           check mote-compile mcs -langversion:7.2 -out:/tmp/mote-check.exe Assets/Scripts/Presentation/MoteField.cs Tools/check_mote_field_core.cs
           check mote-run mono /tmp/mote-check.exe
           check precipitation-compile mcs -langversion:7.2 -out:/tmp/precipitation-check.exe Assets/Scripts/Presentation/PrecipitationLook.cs Tools/check_precipitation_look_core.cs
