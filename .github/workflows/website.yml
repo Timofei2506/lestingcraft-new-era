@@ -25,7 +25,11 @@ jobs:
 
   deploy:
     needs: test
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    # Продовой Worker удалён по явной просьбе владельца, поэтому деплой больше не
+    # запускается сам при пуше — иначе сайт тут же возвращался бы в прод.
+    # Вернуть сайт: запусти этот workflow вручную (workflow_dispatch) — он опубликует
+    # текущую папку Website/ в тот же Worker.
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     concurrency:
