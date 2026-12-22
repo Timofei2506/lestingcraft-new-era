@@ -29,8 +29,8 @@ voxel survival sandbox for **PC (Windows x64)** and **Android ARM64**, playable 
 - **Survival & crafting**: first-person controller, body-part health, hunger/thirst/stamina,
   thermal insulation, 2×2 inventory and 3×3 workbench crafting with a recipe book, furnace
   and fuel, tools, weapons and equipment with durability.
-- **Living world**: 30 wildlife species with individual PBR fur/plumage/coats, wildlife
-  simulation (spawning, drops, hits) and a single guardian boss sculpt for the world.
+- **Living world**: dropped items, flowing fluids and falling blocks are simulated in-world;
+  no creatures or bosses spawn.
 - **Unity 6 URP visual stack**: 109 surface PBR layers packed into 1024² texture arrays
   (albedo + normal + metallic/AO/height/smoothness mask), 11 custom URP shaders
   (atmospheric sky, volumetric atmosphere, grass, water with reflection/refraction/foam,
@@ -64,8 +64,8 @@ voxel survival sandbox for **PC (Windows x64)** and **Android ARM64**, playable 
 - **Выживание и ремёсла:** управление от первого лица, здоровье по зонам тела, голод,
   жажда, силы, температура, инвентарь 2×2, верстак 3×3, печь и топливо, инструменты,
   оружие и экипировка с износом.
-- **Фауна:** 30 видов существ с индивидуальными PBR-покрытиями, симуляция дикой природы
-  (спавн, добыча, удары) и один страж мира.
+- **Живой мир:** выпавшие предметы, текучие жидкости и падающие блоки; существа и боссы
+  не появляются.
 - **Графика (Unity 6 URP):** 109 слоёв PBR-поверхностей в текстурных массивах 1024²,
   11 собственных URP-шейдеров, объёмное небо и атмосфера, вода с отражениями,
   преломлением, пеной и каустикой, преломляющее стекло, SSAO, ACES, bloom, SMAA и

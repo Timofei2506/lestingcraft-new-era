@@ -11,7 +11,7 @@ namespace LestingCraft.Runtime
     /// Nothing runs unless the player launches the EXE with <c>-lc-perf-log</c>:
     /// <c>LestingCraft.exe -lc-perf-log</c>. Every five seconds one line is appended to
     /// <c>%USERPROFILE%\AppData\LocalLow\&lt;company&gt;\LestingCraft\Player.log</c> with the frame
-    /// rate, managed memory, streamed chunk/mesh/collider totals and the live wildlife count.
+    /// rate, managed memory and streamed chunk/mesh/collider totals.
     /// That is the data needed to tell a GPU-bound frame from a leaking world streamer
     /// without guessing, and it never changes gameplay, visuals or save data.
     /// </summary>
