@@ -765,7 +765,7 @@ namespace LestingCraft.Runtime
             pauseTitle.rectTransform.anchorMin = new Vector2(0, 1); pauseTitle.rectTransform.anchorMax = new Vector2(1, 1);
             pauseTitle.rectTransform.offsetMin = new Vector2(0, -86); pauseTitle.rectTransform.offsetMax = new Vector2(0, -28);
 
-            pauseButtons = new GameObject("PauseButtons");
+            pauseButtons = new GameObject("PauseButtons", typeof(RectTransform));
             pauseButtons.transform.SetParent(inner.transform, false);
             Stretch(pauseButtons.GetComponent<RectTransform>());
 
@@ -782,7 +782,7 @@ namespace LestingCraft.Runtime
             pauseStatus.rectTransform.anchorMin = new Vector2(0, 0); pauseStatus.rectTransform.anchorMax = new Vector2(1, 0);
             pauseStatus.rectTransform.offsetMin = new Vector2(20, 22); pauseStatus.rectTransform.offsetMax = new Vector2(-20, 74);
 
-            pauseSettingsHost = new GameObject("PauseSettingsHost");
+            pauseSettingsHost = new GameObject("PauseSettingsHost", typeof(RectTransform));
             pauseSettingsHost.transform.SetParent(inner.transform, false);
             Stretch(pauseSettingsHost.GetComponent<RectTransform>());
             pauseSettingsHost.SetActive(false);
