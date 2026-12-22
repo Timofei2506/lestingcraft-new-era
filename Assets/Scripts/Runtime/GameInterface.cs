@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 using LestingCraft.Gameplay;
 using LestingCraft.Networking;
@@ -113,10 +114,12 @@ namespace LestingCraft.Runtime
         GameObject menuRoot, hudRoot, pauseRoot;
         GameObject menuContent, menuTabBar, menuFooter;
         GameObject singleScreen, multiScreen, settingsScreen;
-        GameObject pausePanel, pauseButtons, pauseSettingsHost, pauseStatus, pauseTitle;
+        GameObject pausePanel, pauseButtons, pauseSettingsHost;
+        Text pauseStatus, pauseTitle;
         Button pauseSettingsBack;
         bool pauseSettingsOpen;
-        GameObject hudVitals, hudHotbar, hudClock, hudNotice, hudHint;
+        GameObject hudVitals, hudHotbar;
+        Text hudClock, hudNotice, hudHint;
         string currentTab = "single";
 
         // settings controls
@@ -249,7 +252,6 @@ namespace LestingCraft.Runtime
             var input = go.AddComponent<InputField>();
             input.textComponent = text; input.placeholder = ph; input.text = value ?? "";
             input.lineType = InputField.LineType.SingleLine; input.characterLimit = 96; input.readOnly = false;
-            input.keyboardType = InputField.KeyboardType.Default;
             return input;
         }
 
@@ -291,7 +293,7 @@ namespace LestingCraft.Runtime
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920, 1080);
             menuCanvas.gameObject.AddComponent<GraphicRaycaster>();
-            if (!FindAnyObjectByType<EventSystem>())
+            if (!UnityEngine.Object.FindAnyObjectByType<EventSystem>())
                 new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
 
             menuRoot = Rect(menuCanvas.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).gameObject;
@@ -399,8 +401,10 @@ namespace LestingCraft.Runtime
             else
             {
                 double hours = (save.clock / 60.0) % 24.0;
+                int hh = Mathf.FloorToInt((float)hours);
+                int mm = Mathf.FloorToInt((float)((hours - hh) * 60.0));
                 saveStatus.text = "Сид " + save.seed + " • " + GameRules.ModeNames[Mathf.Clamp(save.mode, 0, 2)]
-                                 + " • время " + Mathf.FloorToInt(hours) + ":" + (Mathf.FloorToInt(hours % 1 * 60)).ToString("00");
+                                 + " • время " + hh + ":" + mm.ToString("00");
             }
             var cont = singleScreen.transform.Find("Continue");
             if (cont) cont.gameObject.SetActive(save != null);
@@ -493,7 +497,7 @@ namespace LestingCraft.Runtime
         void RefreshServers()
         {
             if (serverListContent == null) return;
-            for (int i = serverListContent.childCount - 1; i >= 0; i--) Destroy(serverListContent.GetChild(i).gameObject);
+            for (int i = serverListContent.transform.childCount - 1; i >= 0; i--) UnityEngine.Object.Destroy(serverListContent.transform.GetChild(i).gameObject);
             var book = game.Servers;
             for (int i = 0; i < book.Count; i++)
             {
@@ -545,7 +549,7 @@ namespace LestingCraft.Runtime
         void BrowseSelected()
         {
             worlds.Clear(); selectedWorld = -1;
-            for (int i = worldListContent.childCount - 1; i >= 0; i--) Destroy(worldListContent.GetChild(i).gameObject);
+            for (int i = worldListContent.transform.childCount - 1; i >= 0; i--) UnityEngine.Object.Destroy(worldListContent.transform.GetChild(i).gameObject);
             if (selectedServer < 0 || selectedServer >= game.Servers.Count)
             {
                 worldStatus.text = "Выбери сервер в списке слева."; return;
@@ -611,7 +615,7 @@ namespace LestingCraft.Runtime
                    () => CyclePreset(), UiTheme.Panel, UiTheme.Line);
 
             settingsRow(host, 1, "Дальность прорисовки", Top);
-            viewDistanceBar = Bar(host, new Vector2(0, 1), new Vector2(0, 1), new Vector2(760, Top(1) - 25), new Vector2(1040, Top(1) - 5),
+            viewDistanceBar = Bar(host.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(760, Top(1) - 25), new Vector2(1040, Top(1) - 5),
                                   VisualQualityPolicy.MinViewDistance, VisualQualityPolicy.MaxViewDistance(VisualSettings.IsMobile),
                                   VisualSettings.Current != null ? VisualSettings.Current.ViewDistance : 3, v => {
                                       int rounded = Mathf.RoundToInt(v);
@@ -650,7 +654,7 @@ namespace LestingCraft.Runtime
                   new Vector2(0, 1), new Vector2(0, 1), new Vector2(1050, Top(4) - 27), new Vector2(1150, Top(4) + 1));
 
             settingsRow(host, 5, "Постобработка", Top);
-            postSwitch = Switch(host, new Vector2(0, 1), new Vector2(0, 1), new Vector2(1090, Top(5) - 28), new Vector2(1150, Top(5) - 4),
+            postSwitch = Switch(host.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(1090, Top(5) - 28), new Vector2(1150, Top(5) - 4),
                                 VisualSettings.Current != null && VisualSettings.Current.PostEffects, v => {
                                     if (VisualSettings.Current != null) { VisualSettings.Current.PostEffects = v; VisualSettings.Current.Save(); }
                                 });
@@ -804,7 +808,7 @@ namespace LestingCraft.Runtime
             pauseSettingsHost.SetActive(true);
             if (settingsScreen.transform.parent != pauseSettingsHost)
             {
-                settingsScreen.transform.SetParent(pauseSettingsHost, false);
+                settingsScreen.transform.SetParent(pauseSettingsHost.transform, false);
                 Stretch(settingsScreen.GetComponent<RectTransform>());
             }
             settingsScreen.SetActive(true);
@@ -816,7 +820,7 @@ namespace LestingCraft.Runtime
             pauseSettingsOpen = false;
             if (settingsScreen.transform.parent != menuContent)
             {
-                settingsScreen.transform.SetParent(menuContent, false);
+                settingsScreen.transform.SetParent(menuContent.transform, false);
                 Stretch(settingsScreen.GetComponent<RectTransform>());
             }
             settingsScreen.SetActive(currentTab == "settings");
@@ -863,7 +867,7 @@ namespace LestingCraft.Runtime
                 var l = Label(hudVitals.transform, names[i], bodyFont, 16, UiTheme.TextDim, TextAnchor.MiddleLeft);
                 l.rectTransform.anchorMin = new Vector2(0, 0); l.rectTransform.anchorMax = new Vector2(0, 0);
                 l.rectTransform.offsetMin = new Vector2(14, y); l.rectTransform.offsetMax = new Vector2(110, y + 20);
-                vitalBars[i] = Bar(hudVitals, new Vector2(0, 0), new Vector2(0, 0), new Vector2(116, y + 2), new Vector2(266, y + 16),
+                vitalBars[i] = Bar(hudVitals.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(116, y + 2), new Vector2(266, y + 16),
                                    0, 100, 100, null, colors[i]);
                 vitalValues[i] = Label(hudVitals.transform, "", bodyFont, 16, UiTheme.Text, TextAnchor.MiddleRight);
                 vitalValues[i].rectTransform.anchorMin = new Vector2(0, 0); vitalValues[i].rectTransform.anchorMax = new Vector2(0, 0);
@@ -969,8 +973,8 @@ namespace LestingCraft.Runtime
             double clock = s.Data.clock;
             int day = Mathf.FloorToInt((float)(clock / 1440.0)) + 1;
             double hour = (clock / 60.0) % 24.0;
-            int hh = Mathf.FloorToInt(hour);
-            int mm = Mathf.FloorToInt((hour - hh) * 60.0);
+            int hh = Mathf.FloorToInt((float)hour);
+            int mm = Mathf.FloorToInt((float)((hour - hh) * 60.0));
             string weather = "Ясно";
             if (s.Weather != null)
             {
@@ -1048,7 +1052,7 @@ namespace LestingCraft.Runtime
             if (pauseCanvas) pauseCanvas.gameObject.SetActive(false);
             if (settingsScreen && settingsScreen.transform.parent != menuContent)
             {
-                settingsScreen.transform.SetParent(menuContent, false);
+                settingsScreen.transform.SetParent(menuContent.transform, false);
                 Stretch(settingsScreen.GetComponent<RectTransform>());
             }
             if (show)
