@@ -91,5 +91,6 @@ namespace LestingCraft.Gameplay
             }catch{return null;}
         }
         public static bool Exists=>PlayerPrefs.HasKey(Key)||PlayerPrefs.HasKey(LegacyKey);
+        public static void Clear(){PlayerPrefs.DeleteKey(Key);PlayerPrefs.DeleteKey(LegacyKey);PlayerPrefs.Save();}
     }
 }

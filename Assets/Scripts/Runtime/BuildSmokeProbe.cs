@@ -10,8 +10,8 @@ using LestingCraft.Presentation;
 namespace LestingCraft.Runtime
 {
     /// <summary>Actual graphics-device startup test. WARP in CI is not a performance benchmark.
-    /// Foundation-cleanup revision: the probe drives the PLAY/EXIT menu and session-level
-    /// gameplay APIs directly (the HUD/inventory windows it used to click were removed).</summary>
+    /// The probe drives the tabbed main menu and session-level gameplay APIs directly
+    /// (inventory/crafting windows are exercised through their real APIs, not clicked).</summary>
     public sealed partial class BuildSmokeProbe : MonoBehaviour
     {
         string failure; bool finishing;
@@ -38,12 +38,13 @@ namespace LestingCraft.Runtime
             Debug.Log("[Smoke] Graphics: " + SystemInfo.graphicsDeviceType + " / " + SystemInfo.graphicsDeviceName);
             var game = FindFirstObjectByType<PrototypeGame>();
             if (!game || !Camera.main || failure != null) { Fail("Bootstrap initialization: " + failure); yield break; }
-            // The main menu must contain exactly the PLAY and EXIT buttons.
+            // The main menu is the tabbed cold-steel interface: the singleplayer tab is
+            // active on boot and must expose the create-world action.
             var menuButtons = FindObjectsByType<Button>(FindObjectsSortMode.None);
             string labels = "";
             foreach (var b in menuButtons) { var t = b.GetComponentInChildren<Text>(); labels += (t ? t.text : b.name) + ";"; }
-            if (menuButtons.Length != 2 || !labels.Contains("PLAY") || !labels.Contains("EXIT"))
-            { Fail("Main menu must have exactly PLAY+EXIT buttons, found " + menuButtons.Length + ": " + labels); yield break; }
+            if (!labels.Contains("СОЗДАТЬ МИР") || !labels.Contains("ОДИНОЧНАЯ ИГРА") || !labels.Contains("МУЛЬТИПЛЕЕР") || !labels.Contains("НАСТРОЙКИ"))
+            { Fail("Main menu tabs/create-world missing, found " + menuButtons.Length + ": " + labels); yield break; }
             foreach (var name in new[] { "VoxelPBR", "VoxelObjects", "Water", "Grass", "Sky", "Atmosphere", "Precipitation", "Fire", "Smoke", "Crystal", "Glass" })
             {
                 var material = Resources.Load<Material>("Generated/" + name);
@@ -56,7 +57,7 @@ namespace LestingCraft.Runtime
                 var icon = Resources.Load<Texture2D>("Generated/Icons/Item" + id);
                 if (!icon) { Fail("Baked item icon missing: " + id); yield break; }
             }
-            Debug.Log("[Smoke] MENU: exactly PLAY+EXIT, materials and " + Items.CatalogIds.Length + " baked item icons present");
+            Debug.Log("[Smoke] MENU: tabbed main menu, materials and " + Items.CatalogIds.Length + " baked item icons present");
             float deadline = Time.realtimeSinceStartup + 30;
             while (!SplashScreen.isFinished && Time.realtimeSinceStartup < deadline) yield return null;
             yield return new WaitForEndOfFrame();
@@ -68,10 +69,11 @@ namespace LestingCraft.Runtime
             if (!ScreenshotHasDetail(screenshot)) { Fail("Menu screenshot is uniform/empty."); yield break; }
             Debug.Log("[Smoke] MENU_SCREENSHOT: " + screenshot);
             Button playButton = null;
-            foreach (var b in menuButtons) if (b.GetComponentInChildren<Text>()?.text == "PLAY") playButton = b;
+            foreach (var b in menuButtons) if (b.GetComponentInChildren<Text>()?.text == "СОЗДАТЬ МИР") playButton = b;
+            if (playButton == null) { Fail("Create-world button not found in the main menu."); yield break; }
             playButton.onClick.Invoke();
             yield return null; yield return null;
-            if (!game.InWorld) { Fail("PLAY button did not start the world."); yield break; }
+            if (!game.InWorld) { Fail("Create-world button did not start the world."); yield break; }
             game.SelectedMode = 0;
             // CI runs on a software rasterizer (WARP): minimum supported view distance keeps
             // the probe streaming a complete world without depending on frame rate.
@@ -231,7 +233,7 @@ namespace LestingCraft.Runtime
             Debug.Log("[Smoke] WATER_SSR_READBACK: " + hits + " actual ray/depth hits in real EXE; magenta=scene reflection, blue=sky fallback; four-step crossing refinement; NOT hardware ray tracing");
             yield return ProbeUsability(game, folder); if (finishing) yield break;
             finishing = true;
-            Debug.Log("[Smoke] PASS: graphics device, PLAY/EXIT menu, all baked item icons, full world streaming, single fog pass, six health zones, active hand viewmodel, session-level 2x2/3x3 crafting, timed furnace cooking, live campfire smoke/sparks, authored crystal collision/targeting, real GPU SSAO sampling/occlusion, SSR hit-mask readback and gameplay screenshots, diagnostic masks/fixture kept separately in private build logs. WARP is not a user-GPU/FPS benchmark.");
+            Debug.Log("[Smoke] PASS: graphics device, tabbed main menu, all baked item icons, full world streaming, single fog pass, six health zones, active hand viewmodel, session-level 2x2/3x3 crafting, timed furnace cooking, live campfire smoke/sparks, authored crystal collision/targeting, real GPU SSAO sampling/occlusion, SSR hit-mask readback and gameplay screenshots, diagnostic masks/fixture kept separately in private build logs. WARP is not a user-GPU/FPS benchmark.");
             Application.Quit(0);
         }
 

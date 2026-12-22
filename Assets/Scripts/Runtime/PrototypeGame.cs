@@ -17,12 +17,11 @@ namespace LestingCraft.Runtime
     [Serializable] class CreateRoomRequest { public string ownerKey; public int seed, version = 1, rulesVersion = GameRules.Version, mode; }
 
     /// <summary>
-    /// Game hub: bootstrap, the PLAY/EXIT main menu (the only UI in the foundation
-    /// build), world/session lifecycle and the room-client protocol.
+    /// Game hub: bootstrap, the tabbed main menu / HUD / pause interface (see
+    /// GameInterface), world/session lifecycle and the room-client protocol.
     /// Story, space flight, realms and the old market systems that used to hang off
-    /// this class were removed, and there is deliberately no in-game HUD (no hotbar,
-    /// vitals, crosshair or inventory/crafting windows). Multiplayer (LAN + published
-    /// rooms) lives in PrototypeGame.Multiplayer.cs and stays reachable from code/tests.
+    /// this class were removed. Multiplayer (LAN + published rooms) lives in
+    /// PrototypeGame.Multiplayer.cs and is reachable from the menu, code and tests.
     /// </summary>
     public sealed partial class PrototypeGame : MonoBehaviour
     {
@@ -33,12 +32,14 @@ namespace LestingCraft.Runtime
         readonly Dictionary<string, Vector3> targets = new Dictionary<string, Vector3>();
         string endpoint = "", code = "", playerName = "Player", seedText = "2506", status = "", selfId = "", lastError = "";
         int selectedMode; SessionSave resumeSave;
-        bool paused = true, busy, online, leaving, saveAcknowledged;
+        internal bool paused = true; bool busy, online, leaving, saveAcknowledged;
         VoxelWorld world; FirstPersonController player; RoomClient client;
         long revision; float lastPosition, previousYaw, lastHeartbeat; Vector3 previousPosition; bool sentPosition; int previousEquipment;
         Material avatarMaterial;
         NetPacket pendingWelcome;
-        Canvas menuCanvas; Transform menuCameraRig;
+        Transform menuCameraRig;
+        internal Transform MenuCameraRig { get { return menuCameraRig; } }
+        GameInterface Ui;
 
         public SurvivalSession Session { get; private set; }
         public bool InWorld => world;
@@ -76,82 +77,16 @@ namespace LestingCraft.Runtime
 
         // ------------------------------------------------------------------ menu
 
+        // The whole interface lives in GameInterface: tabbed main menu, HUD and pause.
         void BuildMainMenu()
         {
-            var font = Resources.Load<Font>("UI/Manrope") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            menuCanvas = new GameObject("MainMenu").AddComponent<Canvas>();
-            menuCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            menuCanvas.sortingOrder = 100;
-            var scaler = menuCanvas.gameObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920, 1080);
-            menuCanvas.gameObject.AddComponent<GraphicRaycaster>();
-            if (!FindAnyObjectByType<EventSystem>()) new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule)); // StandaloneInputModule reads legacy Input.mousePosition, which throws under InputSystem-only handling
-
-            var root = new GameObject("MenuRoot");
-            root.transform.SetParent(menuCanvas.transform, false);
-            var bg = root.AddComponent<Image>();
-            bg.color = new Color(0.04f, 0.07f, 0.10f, 0.45f);
-            Stretch(bg.rectTransform);
-
-            var title = MakeLabel(root.transform, "LESTINGCRAFT", font, 84, new Color(0.96f, 0.98f, 1f));
-            title.rectTransform.anchorMin = new Vector2(0.5f, 0.62f);
-            title.rectTransform.anchorMax = new Vector2(0.5f, 0.62f);
-            title.rectTransform.anchoredPosition = new Vector2(0, 0);
-            title.rectTransform.sizeDelta = new Vector2(1100, 130);
-
-            var subtitle = MakeLabel(root.transform, "NEW ERA", font, 30, new Color(0.72f, 0.82f, 0.92f));
-            subtitle.rectTransform.anchorMin = new Vector2(0.5f, 0.62f);
-            subtitle.rectTransform.anchorMax = new Vector2(0.5f, 0.62f);
-            subtitle.rectTransform.anchoredPosition = new Vector2(0, -78);
-            subtitle.rectTransform.sizeDelta = new Vector2(700, 48);
-
-            MakeButton(root.transform, "PLAY", font, new Vector2(0.5f, 0.42f), new Vector2(0, 46), () => PlayOffline());
-            MakeButton(root.transform, "EXIT", font, new Vector2(0.5f, 0.42f), new Vector2(0, -58), QuitGame);
-        }
-
-        static void Stretch(RectTransform rt) { rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = Vector2.zero; rt.offsetMax = Vector2.zero; }
-
-        static Text MakeLabel(Transform parent, string text, Font font, int size, Color color)
-        {
-            var go = new GameObject("Label");
-            go.transform.SetParent(parent, false);
-            var label = go.AddComponent<Text>();
-            label.font = font; label.text = text; label.fontSize = size; label.color = color;
-            label.alignment = TextAnchor.MiddleCenter;
-            return label;
-        }
-
-        static Button MakeButton(Transform parent, string text, Font font, Vector2 anchor, Vector2 offset, Action onClick)
-        {
-            var go = new GameObject("Button_" + text);
-            go.transform.SetParent(parent, false);
-            var rt = go.AddComponent<RectTransform>();
-            rt.anchorMin = anchor; rt.anchorMax = anchor; rt.pivot = new Vector2(0.5f, 0.5f);
-            rt.anchoredPosition = offset; rt.sizeDelta = new Vector2(420, 84);
-            var img = go.AddComponent<Image>();
-            img.color = new Color(0.10f, 0.16f, 0.22f, 0.88f);
-            var btn = go.AddComponent<Button>();
-            var colors = btn.colors;
-            colors.normalColor = Color.white; colors.highlightedColor = new Color(0.75f, 0.85f, 0.95f);
-            colors.pressedColor = new Color(0.55f, 0.65f, 0.78f); colors.selectedColor = colors.highlightedColor;
-            btn.colors = colors;
-            btn.onClick.AddListener(() => onClick());
-            var label = MakeLabel(go.transform, text, font, 40, new Color(0.97f, 0.99f, 1f));
-            Stretch(label.rectTransform);
-            return btn;
+            Ui = new GameInterface(this);
+            Ui.Build();
         }
 
         void ShowMenu(bool show)
         {
-            if (menuCanvas) menuCanvas.gameObject.SetActive(show);
-            if (show && menuCameraRig && Camera.main)
-            {
-                Camera.main.transform.SetParent(menuCameraRig.transform, false);
-                Camera.main.transform.localPosition = Vector3.zero;
-                Camera.main.transform.localRotation = Quaternion.identity;
-                Camera.main.clearFlags = CameraClearFlags.Skybox;
-            }
+            if (Ui != null) Ui.ShowMenu(show);
         }
 
         public void QuitGame()
@@ -177,6 +112,16 @@ namespace LestingCraft.Runtime
         }
 
         public void ContinueOffline() { PlayOffline(); }
+
+        /// <summary>Start a fresh world with an explicit seed, ignoring any stored save.</summary>
+        public void PlayNewWorld(int seed)
+        {
+            if (world || busy) return;
+            bool smoke = Array.IndexOf(Environment.GetCommandLineArgs(), "-lc-smoke-test") >= 0
+                      || Array.IndexOf(Environment.GetCommandLineArgs(), "-lc-showcase") >= 0;
+            resumeSave = null;
+            StartWorld(smoke ? 2506 : seed, false, null, 420);
+        }
 
         void StartWorld(int seed, bool multiplayer, PlayerSave savedPlayer = null, double clock = 420)
         {
@@ -209,6 +154,7 @@ namespace LestingCraft.Runtime
             Session.Initialize(this, world, player, selectedMode, savedPlayer, resumeSave, clock);
             resumeSave = null;
             obj.AddComponent<LocalPlayerAppearance>().Initialize(this);
+            if (Ui != null) Ui.OnEnteredWorld();
             if (Session.Vitals.dead || Session.Data.campaign.runEnded)
             {
                 if (Session.Data.campaign.runEnded) StartCoroutine(RunEndedReturnToMenu());
@@ -268,6 +214,7 @@ namespace LestingCraft.Runtime
             client = null; world = null; player = null;
             online = false; busy = false; paused = true; SetCursor(false); status = ""; lastError = "";
             WorldAtmosphere.Clear();
+            if (Ui != null) Ui.OnLeftWorld();
             ShowMenu(true);
         }
 
@@ -298,10 +245,11 @@ namespace LestingCraft.Runtime
             BuildMainMenu();
             VisualSettings.Current.Apply();
             GameAudio.Ensure(transform);
+            ShowMenu(true);
             Debug.Log("[Presentation] Interface ready");
         }
 
-        void SetCursor(bool locked)
+        public void SetCursor(bool locked)
         {
             if (Application.isMobilePlatform)
             {
@@ -317,8 +265,7 @@ namespace LestingCraft.Runtime
 
         public void TogglePause()
         {
-            if (!world || Session && (Session.Vitals.dead || Session.Data.campaign.runEnded)) return;
-            paused = !paused; SetCursor(!paused);
+            if (Ui != null) Ui.TogglePause();
         }
 
         public void QuickSetGameMode(GameMode targetGm)
@@ -522,6 +469,7 @@ namespace LestingCraft.Runtime
         void Update()
         {
             if (GameAudio.Instance) GameAudio.Instance.TickSoundscape(this);
+            if (Ui != null) Ui.Update();
             if (world && world.Ready && status == "Генерируется мир…") status = "Мир готов";
 
             foreach (var pair in avatars)

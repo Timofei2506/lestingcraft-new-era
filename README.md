@@ -7,7 +7,8 @@
 
 > Текущая ветка `rework/foundation-cleanup-aaa` — этап фундамента: проект очищен от
 > сюжета, космоса, готовых структур и старого интерфейса; остался один естественный
-> мир и главное меню ровно с двумя кнопками **PLAY** и **EXIT**.
+> мир и целостный интерфейс: главное меню с вкладками «Одиночная игра», «Мультиплеер»
+> и «Настройки», игровой HUD и меню паузы по **Esc**.
 
 <p align="center">
   <a href="https://lestingcraft.kroterallitir.workers.dev/#download"><b>Сайт и загрузка</b></a> ·
@@ -39,8 +40,11 @@ voxel survival sandbox for **PC (Windows x64)** and **Android ARM64**, playable 
   `Cinematic`/`Extreme`).
 - **Co-op**: host a room over the browser or a standalone Node server, server-authoritative
   block deltas, LAN discovery and a published server book.
-- **UI**: the main menu contains exactly two buttons — **PLAY** and **EXIT**. There is no
-  in-game HUD by design at this stage.
+- **UI**: a dark cold-steel interface built in code (no prefabs) — a tabbed main menu
+  (singleplayer with continue/new-world and mode select, multiplayer with the server
+  book / published worlds / quick join, and a live graphics & audio settings screen),
+  an in-game HUD (crosshair, vitals, hotbar, clock/weather, notices) and an **Esc**
+  pause menu with continue / save / settings / exit.
 
 ---
 
@@ -73,8 +77,9 @@ voxel survival sandbox for **PC (Windows x64)** and **Android ARM64**, playable 
 - **Кооператив:** совместная игра до 8 человек, создание комнаты из браузера или
   standalone-сервера, LAN-обнаружение, адресная книга серверов, авторитетные дельты
   блоков на сервере.
-- **Интерфейс:** главное меню с двумя кнопками **PLAY** и **EXIT**; игровой HUD
-  на данном этапе отсутствует.
+- **Интерфейс:** тёмный «холодный» интерфейс, собираемый кодом (без префабов): главное
+  меню с вкладками «Одиночная игра», «Мультиплеер» и «Настройки», игровой HUD (прицел,
+  полосы состояния, хотбар, часы/погода, уведомления) и меню паузы по **Esc**.
 
 ---
 
