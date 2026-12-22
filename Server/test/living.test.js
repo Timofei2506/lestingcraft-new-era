@@ -1,7 +1,7 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
 import {Living,transact,ownerTag,floats} from '../src/living.js';
 import {RoomState,newPeer,createConfig,validatePlayerSave,acceptsClient} from '../src/protocol.js';
-import {sample} from '../src/wildlife.js';
+import {sample} from '../src/terrain-sample.js';
 const empty=()=>({item:0,count:0,durability:0});
 function save(){return {inventory:{selected:0,revision:0,slots:Array.from({length:45},empty)},survival:{health:100,hunger:80,stamina:100,temperature:37,wetness:0,air:100}};}
 function world(){let base=new Map(),s=new Living(2506,{},base);s.block=(x,y,z)=>s.cells.get(`${x},${y},${z}`)?.block??base.get(`${x},${y},${z}`)??(y<50?1:0);return {s,base};}

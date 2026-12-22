@@ -8,7 +8,6 @@
     "dev:cloudflare": "wrangler dev --ip 0.0.0.0",
     "deploy": "wrangler deploy",
     "test": "node --test test/*.test.js",
-    "test:fauna": "node test/fauna-integration.js",
     "test:integration": "node test/integration.js && node test/survival-integration.js"
   },
   "dependencies": {

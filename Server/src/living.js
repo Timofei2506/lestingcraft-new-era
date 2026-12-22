@@ -1,6 +1,6 @@
 // Bounded server-authoritative living world; advances on heartbeats, persists in existing free room storage.
 import {createHash} from 'node:crypto';
-import {sample,height,hash} from './wildlife.js';
+import {sample,height,hash} from './terrain-sample.js';
 const dirs=[[0,-1,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1],[0,1,0]],solid=id=>id>0&&id!==7&&id!==8,key=(x,y,z)=>`${x},${y},${z}`;
 export const ownerTag=key=>createHash('sha256').update('lc-pet-owner:'+key).digest('hex').slice(0,24);
 export const floats=id=>[4,5,18,120,121,122,136,139,135,138].includes(id)||id>=110&&id<=114;
