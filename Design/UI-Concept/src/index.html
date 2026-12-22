@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LestingCraft: New Era — интерфейс</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- фон -->
+<div class="backdrop" id="backdrop">
+  <img src="assets/hero.jpg" alt="">
+  <div class="shield"></div>
+  <div class="grain"></div>
+</div>
+
+<div class="shell">
+  <!-- сайдбар -->
+  <aside class="sidebar">
+    <div class="brand" id="brand"></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="spacer"></div>
+    <button class="side-back" id="side-back"></button>
+    <div class="version">Версия 1.0.0</div>
+  </aside>
+
+  <!-- контент -->
+  <main class="stage">
+    <header class="topbar" id="topbar-right"></header>
+
+    <!-- ГЛАВНАЯ -->
+    <section class="screen active" id="screen-home">
+      <div class="home-hero">
+        <h2>Новая эра<em>начинается здесь.</em></h2>
+        <button class="btn-play" id="play-main">
+          Играть
+          <svg viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z"/></svg>
+        </button>
+      </div>
+      <div class="home-brandline">Воксельная песочница · кооператив до 8 игроков · Windows &amp; Android</div>
+    </section>
+
+    <!-- ОДИНОЧНАЯ ИГРА -->
+    <section class="screen" id="screen-single">
+      <div class="panel">
+        <div class="panel-head">
+          <span class="ph-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M11 8.5 16 12l-5 3.5z"/></svg></span>
+          <h2>Одиночная игра</h2>
+          <div class="grow"></div>
+          <div class="win-btns">
+            <button title="Свернуть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+            <button title="Развернуть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round"><rect x="5.5" y="5.5" width="13" height="13" rx="1.5"/></svg></button>
+            <button class="close" title="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+          </div>
+        </div>
+        <div class="panel-body" id="single-body"></div>
+      </div>
+    </section>
+
+    <!-- МУЛЬТИПЛЕЕР -->
+    <section class="screen" id="screen-multi">
+      <div class="panel">
+        <div class="panel-head">
+          <span class="ph-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18M12 3c-2.5 2.6-2.5 15.4 0 18"/></svg></span>
+          <h2>Мультиплеер</h2>
+          <div class="grow"></div>
+          <div class="win-btns">
+            <button title="Свернуть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+            <button title="Развернуть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round"><rect x="5.5" y="5.5" width="13" height="13" rx="1.5"/></svg></button>
+            <button class="close" title="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+          </div>
+        </div>
+        <div class="panel-body" id="multi-body"></div>
+      </div>
+    </section>
+
+    <!-- МАГАЗИН -->
+    <section class="screen" id="screen-shop">
+      <div class="panel">
+        <div class="panel-head">
+          <span class="ph-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span>
+          <h2>Магазин</h2>
+          <div class="grow"></div>
+          <div class="win-btns">
+            <button title="Свернуть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+            <button title="Развернуть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round"><rect x="5.5" y="5.5" width="13" height="13" rx="1.5"/></svg></button>
+            <button class="close" title="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+          </div>
+        </div>
+        <div class="panel-body" id="shop-body"></div>
+      </div>
+    </section>
+
+    <!-- НАСТРОЙКИ -->
+    <section class="screen" id="screen-settings">
+      <div class="panel">
+        <div class="panel-head">
+          <span class="ph-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M4.5 12H2.1M21.9 12h-2.4M6.2 6.2 4.5 4.5M19.5 19.5l-1.7-1.7M17.8 6.2l1.7-1.7M4.5 19.5l1.7-1.7"/></svg></span>
+          <h2>Настройки</h2>
+          <div class="grow"></div>
+          <div class="win-btns">
+            <button title="Свернуть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+            <button title="Развернуть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round"><rect x="5.5" y="5.5" width="13" height="13" rx="1.5"/></svg></button>
+            <button class="close" title="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+          </div>
+        </div>
+        <div class="panel-body" id="settings-body"></div>
+      </div>
+    </section>
+
+    <!-- ПРОФИЛЬ -->
+    <section class="screen" id="screen-profile">
+      <div class="panel">
+        <div class="panel-head">
+          <span class="ph-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20c0-3.6 3.4-6 7.5-6s7.5 2.4 7.5 6"/></svg></span>
+          <h2>Профиль</h2>
+          <div class="grow"></div>
+          <div class="win-btns">
+            <button title="Свернуть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+            <button title="Развернуть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round"><rect x="5.5" y="5.5" width="13" height="13" rx="1.5"/></svg></button>
+            <button class="close" title="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+          </div>
+        </div>
+        <div class="panel-body profile-grid" id="profile-body"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ================== ИГРА ================== -->
+<div id="gameLayer">
+  <div class="world" id="gameWorld">
+    <img src="assets/valley.jpg" alt="">
+    <div class="vignette"></div>
+  </div>
+
+  <div class="hud" id="hud"></div>
+
+  <!-- ПАУЗА -->
+  <div class="overlay" id="pause">
+    <div class="scrim"></div>
+    <div class="pause-card">
+      <div class="pause-main">
+        <span class="eyebrow">Игра приостановлена</span>
+        <h2>Пауза</h2>
+        <div class="world-line"><span id="gameWorldTitle">Мой мир</span><i class="sep"></i><span id="gameMode">Выживание</span><i class="sep"></i><span>День 214</span></div>
+        <div class="pause-actions">
+          <button class="pa-btn primary" id="pa-resume">
+            <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M8 5.2v13.6L19 12z"/></svg>
+            Продолжить <span class="kbd">ESC</span>
+          </button>
+          <button class="pa-btn" id="pa-inventory">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h16V20H4z"/><path d="M8.5 8.5V6a3.5 3.5 0 0 1 7 0v2.5"/><path d="M4 13h16"/></svg>
+            Инвентарь <span class="kbd">E</span>
+          </button>
+          <button class="pa-btn" id="pa-settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M4.5 12H2.1M21.9 12h-2.4M6.2 6.2 4.5 4.5M19.5 19.5l-1.7-1.7M17.8 6.2l1.7-1.7M4.5 19.5l1.7-1.7"/></svg>
+            Настройки
+          </button>
+          <button class="pa-btn" id="pa-save">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M8.5 4v5h7V4"/><rect x="8.5" y="13" width="7" height="6" rx="1"/></svg>
+            Сохранить мир <span class="kbd">Ctrl+S</span>
+          </button>
+          <button class="pa-btn danger" id="pa-quit">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h5v16h-5"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h9"/></svg>
+            Сохранить и выйти
+          </button>
+        </div>
+        <div class="pause-foot"><span>Версия 1.0.0</span><span>Мир сохранён 3 минуты назад</span><span>F2 — скриншот</span></div>
+      </div>
+
+      <aside class="pause-side">
+        <div class="nick">
+          <span class="ava"><canvas width="8" height="8" id="pause-face"></canvas></span>
+          <div><b>EHOT_ЕНОТЫ4</b><span>Уровень 42 · Выживание</span></div>
+        </div>
+        <div class="session">
+          <div class="b"><span>В сессии</span><b id="session-time">— мин</b></div>
+          <div class="b"><span>День мира</span><b>214</b></div>
+          <div class="b"><span>Блоков поставлено</span><b>87</b></div>
+          <div class="b"><span>Добыто</span><b>312</b></div>
+          <div class="b"><span>Координаты</span><b style="font-size:11px">128 · 68 · −342</b></div>
+          <div class="b"><span>Сложность</span><b style="font-size:11px">Нормальная</b></div>
+        </div>
+        <div class="tips">
+          <div class="t"><b>ESC</b> пауза / закрыть</div>
+          <div class="t"><b>E</b> инвентарь</div>
+          <div class="t"><b>1–9</b> слот хотбара</div>
+          <div class="t"><b>F1</b> скрыть интерфейс</div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ИНВЕНТАРЬ -->
+  <div class="inv-overlay" id="inv">
+    <div class="scrim"></div>
+    <div class="inv">
+      <div class="inv-head">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#ffb37a" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h16V20H4z"/><path d="M8.5 8.5V6a3.5 3.5 0 0 1 7 0v2.5"/><path d="M4 13h16"/></svg>
+        <h2>Инвентарь</h2>
+        <span style="font-size:11px;color:var(--dim-2);border:1px solid var(--line-soft);border-radius:7px;padding:3px 9px">ЛКМ — взять · ПКМ — половину · E / ESC — закрыть</span>
+        <div class="grow"></div>
+        <span style="font-size:11.5px;font-weight:800;color:#ffca8a">Уровень 42</span>
+        <button class="close" id="inv-close" title="Закрыть">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="inv-body" id="inv-body"></div>
+    </div>
+  </div>
+
+  <div class="toast-host" id="toasts"></div>
+</div>
+
+<div class="cursor-stack" id="cursor-stack"></div>
+<div class="tooltip" id="tooltip"></div>
+
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
