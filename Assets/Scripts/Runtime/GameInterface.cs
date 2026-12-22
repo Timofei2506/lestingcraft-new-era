@@ -563,7 +563,7 @@ namespace LestingCraft.Runtime
 
         void RefreshWorlds(PublicServer[] list)
         {
-            for (int i = worldListContent.childCount - 1; i >= 0; i--) Destroy(worldListContent.GetChild(i).gameObject);
+            for (int i = worldListContent.transform.childCount - 1; i >= 0; i--) UnityEngine.Object.Destroy(worldListContent.transform.GetChild(i).gameObject);
             worlds.Clear();
             if (list != null) worlds.AddRange(list);
             for (int i = 0; i < worlds.Count; i++)
@@ -626,7 +626,7 @@ namespace LestingCraft.Runtime
                   new Vector2(0, 1), new Vector2(0, 1), new Vector2(1050, Top(1) - 27), new Vector2(1150, Top(1) + 1));
 
             settingsRow(host, 2, "Объёмный туман", Top);
-            volumetricBar = Bar(host, new Vector2(0, 1), new Vector2(0, 1), new Vector2(760, Top(2) - 25), new Vector2(1040, Top(2) - 5), 0, 2,
+            volumetricBar = Bar(host.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(760, Top(2) - 25), new Vector2(1040, Top(2) - 5), 0, 2,
                                 VisualSettings.Current != null ? VisualSettings.Current.VolumetricQuality : 1, v => {
                                     int rounded = Mathf.RoundToInt(v);
                                     if (VisualSettings.Current != null) { VisualSettings.Current.VolumetricQuality = rounded; VisualSettings.Current.Save(); }
@@ -636,7 +636,7 @@ namespace LestingCraft.Runtime
                   new Vector2(0, 1), new Vector2(0, 1), new Vector2(1050, Top(2) - 27), new Vector2(1150, Top(2) + 1));
 
             settingsRow(host, 3, "Поле зрения", Top);
-            fovBar = Bar(host, new Vector2(0, 1), new Vector2(0, 1), new Vector2(760, Top(3) - 25), new Vector2(1040, Top(3) - 5), 60, 100,
+            fovBar = Bar(host.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(760, Top(3) - 25), new Vector2(1040, Top(3) - 5), 60, 100,
                          VisualSettings.Current != null ? VisualSettings.Current.FieldOfView : 75, v => {
                              if (VisualSettings.Current != null) { VisualSettings.Current.FieldOfView = Mathf.RoundToInt(v); VisualSettings.Current.Save(); }
                              if (fovValue) fovValue.text = Mathf.RoundToInt(v) + "°";
@@ -645,7 +645,7 @@ namespace LestingCraft.Runtime
                   new Vector2(0, 1), new Vector2(0, 1), new Vector2(1050, Top(3) - 27), new Vector2(1150, Top(3) + 1));
 
             settingsRow(host, 4, "Чувствительность мыши", Top);
-            sensitivityBar = Bar(host, new Vector2(0, 1), new Vector2(0, 1), new Vector2(760, Top(4) - 25), new Vector2(1040, Top(4) - 5), .04f, .25f,
+            sensitivityBar = Bar(host.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(760, Top(4) - 25), new Vector2(1040, Top(4) - 5), .04f, .25f,
                                  VisualSettings.Current != null ? VisualSettings.Current.Sensitivity : .10f, v => {
                                      if (VisualSettings.Current != null) { VisualSettings.Current.Sensitivity = v; VisualSettings.Current.Save(); }
                                      if (sensitivityValue) sensitivityValue.text = v.ToString("0.00");
@@ -660,13 +660,13 @@ namespace LestingCraft.Runtime
                                 });
 
             settingsRow(host, 6, "Объёмное освещение (SSAO)", Top);
-            aoSwitch = Switch(host, new Vector2(0, 1), new Vector2(0, 1), new Vector2(1090, Top(6) - 28), new Vector2(1150, Top(6) - 4),
+            aoSwitch = Switch(host.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(1090, Top(6) - 28), new Vector2(1150, Top(6) - 4),
                               VisualSettings.Current != null && VisualSettings.Current.AmbientOcclusion, v => {
                                   if (VisualSettings.Current != null) { VisualSettings.Current.AmbientOcclusion = v; VisualSettings.Current.Save(); }
                               });
 
             settingsRow(host, 7, "Громкость эффектов", Top);
-            sfxBar = Bar(host, new Vector2(0, 1), new Vector2(0, 1), new Vector2(760, Top(7) - 25), new Vector2(1040, Top(7) - 5), 0, 1,
+            sfxBar = Bar(host.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(760, Top(7) - 25), new Vector2(1040, Top(7) - 5), 0, 1,
                          VisualSettings.Current != null ? VisualSettings.Current.SfxVolume : .8f, v => {
                              if (VisualSettings.Current != null) { VisualSettings.Current.SfxVolume = v; VisualSettings.Current.Save(); }
                              if (sfxValue) sfxValue.text = Mathf.RoundToInt(v * 100) + "%";
@@ -675,7 +675,7 @@ namespace LestingCraft.Runtime
                   new Vector2(0, 1), new Vector2(0, 1), new Vector2(1050, Top(7) - 27), new Vector2(1150, Top(7) + 1));
 
             settingsRow(host, 8, "Громкость звука среды", Top);
-            ambientBar = Bar(host, new Vector2(0, 1), new Vector2(0, 1), new Vector2(760, Top(8) - 25), new Vector2(1040, Top(8) - 5), 0, 1,
+            ambientBar = Bar(host.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(760, Top(8) - 25), new Vector2(1040, Top(8) - 5), 0, 1,
                              VisualSettings.Current != null ? VisualSettings.Current.AmbientVolume : .65f, v => {
                                  if (VisualSettings.Current != null) { VisualSettings.Current.AmbientVolume = v; VisualSettings.Current.Save(); }
                                  if (ambientValue) ambientValue.text = Mathf.RoundToInt(v * 100) + "%";
