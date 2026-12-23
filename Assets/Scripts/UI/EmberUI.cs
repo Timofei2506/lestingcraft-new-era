@@ -154,6 +154,7 @@ namespace LestingCraft.Runtime
             bg.type = Image.Type.Sliced;
             bg.color = fill;
             bg.raycastTarget = true;
+            Graphic tintTarget = bg;
 
             if (kind == EmberButtonKind.Primary)
             {
@@ -168,10 +169,11 @@ namespace LestingCraft.Runtime
                 var inner = Round(go.transform, fill, new Vector2(0, 0), new Vector2(1, 1), new Vector2(1, 1), new Vector2(-1, -1));
                 inner.raycastTarget = false;
                 bg.color = new Color(0, 0, 0, 0);
+                tintTarget = inner;
             }
 
             var btn = go.AddComponent<Button>();
-            btn.targetGraphic = bg;
+            btn.targetGraphic = tintTarget;
             var cb = btn.colors;
             cb.normalColor = Color.white;
             cb.highlightedColor = kind == EmberButtonKind.Primary ? new Color(1.08f, 1.08f, 1.08f, 1f) : new Color(1.25f, 1.25f, 1.25f, 1f);

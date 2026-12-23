@@ -63,8 +63,8 @@ namespace LestingCraft.Runtime
             panel = EmberUI.Rect(root.transform, new Vector2(.5f, .5f), new Vector2(.5f, .5f),
                                  new Vector2(-880, -470), new Vector2(880, 470)).gameObject;
             panel.name = "InventoryPanel";
-            EmberUI.Round(panel.transform, EmberTheme.Panel, true);
-            EmberUI.Round(panel.transform, EmberTheme.Line, Vector2.zero, Vector2.one, new Vector2(0, 0), new Vector2(0, 0)).raycastTarget = false;
+            EmberUI.Round(panel.transform, EmberTheme.Line, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).raycastTarget = false;
+            EmberUI.Round(panel.transform, EmberTheme.Panel, Vector2.zero, Vector2.one, new Vector2(1, 1), new Vector2(-1, -1), true).raycastTarget = true;
 
             // header
             var header = EmberUI.Rect(panel.transform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -72), new Vector2(0, 0));
