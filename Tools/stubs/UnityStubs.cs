@@ -319,6 +319,14 @@ namespace UnityEngine
         public float fieldOfView { get; set; }
     }
 
+    public static class RectTransformUtility
+    {
+        public static bool ScreenPointToLocalPointInRectangle(RectTransform rect, Vector2 screenPoint, Camera cam, out Vector2 localPoint)
+        { localPoint = Vector2.zero; return true; }
+        public static Vector2 WorldToScreenPoint(Camera cam, Vector3 world) { return Vector2.zero; }
+        public static Rect RectangleContainsScreenPoint(RectTransform rect, Vector2 screenPoint) { return new Rect(); }
+    }
+
     public class RenderTexture : Texture
     {
         public RenderTexture(int w, int h, int depth) { width = w; height = h; }
