@@ -195,6 +195,20 @@ namespace LestingCraft.Runtime
             }
         }
 
+        static void Box(Color32[] px, int x, int y, int w, int h, Color c)
+        {
+            var col = (Color32)c;
+            for (int yy = y; yy < y + h; yy++)
+            {
+                if (yy < 0 || yy >= Size) continue;
+                for (int xx = x; xx < x + w; xx++)
+                {
+                    if (xx < 0 || xx >= Size) continue;
+                    px[yy * Size + xx] = col;
+                }
+            }
+        }
+
         static Texture2D Build()
         {
             var texture = new Texture2D(Size, Size, TextureFormat.RGBA32, false);
@@ -204,91 +218,77 @@ namespace LestingCraft.Runtime
             var px = new Color32[Size * Size];
             for (int i = 0; i < px.Length; i++) px[i] = new Color32(0, 0, 0, 0);
 
-            void Rect(int x, int y, int w, int h, Color c)
-            {
-                var col = (Color32)c;
-                for (int yy = y; yy < y + h; yy++)
-                {
-                    if (yy < 0 || yy >= Size) continue;
-                    for (int xx = x; xx < x + w; xx++)
-                    {
-                        if (xx < 0 || xx >= Size) continue;
-                        px[yy * Size + xx] = col;
-                    }
-                }
-            }
-
             // head
-            Rect(8, 0, 8, 8, Hair);
-            Rect(16, 0, 8, 8, Hair);
-            Rect(0, 8, 8, 8, Hair);
-            Rect(16, 8, 8, 8, Hair);
-            Rect(24, 8, 8, 8, Hair);
-            Rect(8, 8, 8, 8, SkinTone);
-            Rect(8, 8, 8, 2, Hair);
-            Rect(10, 11, 2, 2, Eye);
-            Rect(11, 11, 1, 1, Iris);
-            Rect(13, 11, 2, 2, Eye);
-            Rect(14, 11, 1, 1, Iris);
-            Rect(10, 14, 3, 1, SkinShade);
+            Box(px, 8, 0, 8, 8, Hair);
+            Box(px, 16, 0, 8, 8, Hair);
+            Box(px, 0, 8, 8, 8, Hair);
+            Box(px, 16, 8, 8, 8, Hair);
+            Box(px, 24, 8, 8, 8, Hair);
+            Box(px, 8, 8, 8, 8, SkinTone);
+            Box(px, 8, 8, 8, 2, Hair);
+            Box(px, 10, 11, 2, 2, Eye);
+            Box(px, 11, 11, 1, 1, Iris);
+            Box(px, 13, 11, 2, 2, Eye);
+            Box(px, 14, 11, 1, 1, Iris);
+            Box(px, 10, 14, 3, 1, SkinShade);
 
             // body
-            Rect(20, 16, 8, 4, ShirtDark);
-            Rect(28, 16, 8, 4, ShirtDark);
-            Rect(16, 20, 4, 12, ShirtDark);
-            Rect(28, 20, 4, 12, ShirtDark);
-            Rect(32, 20, 8, 12, Shirt);
-            Rect(20, 20, 8, 12, Shirt);
-            Rect(23, 24, 2, 8, Belt);
-            Rect(20, 29, 8, 2, Boot);
+            Box(px, 20, 16, 8, 4, ShirtDark);
+            Box(px, 28, 16, 8, 4, ShirtDark);
+            Box(px, 16, 20, 4, 12, ShirtDark);
+            Box(px, 28, 20, 4, 12, ShirtDark);
+            Box(px, 32, 20, 8, 12, Shirt);
+            Box(px, 20, 20, 8, 12, Shirt);
+            Box(px, 23, 24, 2, 8, Belt);
+            Box(px, 20, 29, 8, 2, Boot);
 
             // right arm
-            Rect(44, 16, 4, 4, ShirtDark);
-            Rect(48, 16, 4, 4, ShirtDark);
-            Rect(40, 20, 4, 12, Shirt);
-            Rect(44, 20, 4, 12, Shirt);
-            Rect(48, 20, 4, 12, Shirt);
-            Rect(52, 20, 4, 12, Shirt);
-            Rect(40, 29, 4, 3, SkinShade);
-            Rect(44, 29, 4, 3, SkinShade);
-            Rect(48, 29, 4, 3, SkinShade);
-            Rect(52, 29, 4, 3, SkinShade);
+            Box(px, 44, 16, 4, 4, ShirtDark);
+            Box(px, 48, 16, 4, 4, ShirtDark);
+            Box(px, 40, 20, 4, 12, Shirt);
+            Box(px, 44, 20, 4, 12, Shirt);
+            Box(px, 48, 20, 4, 12, Shirt);
+            Box(px, 52, 20, 4, 12, Shirt);
+            Box(px, 40, 29, 4, 3, SkinShade);
+            Box(px, 44, 29, 4, 3, SkinShade);
+            Box(px, 48, 29, 4, 3, SkinShade);
+            Box(px, 52, 29, 4, 3, SkinShade);
 
             // right leg
-            Rect(4, 16, 4, 4, PantsDark);
-            Rect(8, 16, 4, 4, PantsDark);
-            Rect(0, 20, 4, 12, Pants);
-            Rect(4, 20, 4, 12, Pants);
-            Rect(8, 20, 4, 12, Pants);
-            Rect(12, 20, 4, 12, Pants);
-            Rect(0, 29, 4, 3, Boot);
-            Rect(4, 29, 4, 3, Boot);
-            Rect(8, 29, 4, 3, Boot);
-            Rect(12, 29, 4, 3, Boot);
+            Box(px, 4, 16, 4, 4, PantsDark);
+            Box(px, 8, 16, 4, 4, PantsDark);
+            Box(px, 0, 20, 4, 12, Pants);
+            Box(px, 4, 20, 4, 12, Pants);
+            Box(px, 8, 20, 4, 12, Pants);
+            Box(px, 12, 20, 4, 12, Pants);
+            Box(px, 0, 29, 4, 3, Boot);
+            Box(px, 4, 29, 4, 3, Boot);
+            Box(px, 8, 29, 4, 3, Boot);
+            Box(px, 12, 29, 4, 3, Boot);
 
             // left arm
-            Rect(36, 48, 4, 4, ShirtDark);
-            Rect(40, 48, 4, 4, ShirtDark);
-            Rect(32, 52, 4, 12, Shirt);
-            Rect(36, 52, 4, 12, Shirt);
-            Rect(40, 52, 4, 12, Shirt);
-            Rect(44, 52, 4, 12, Shirt);
-            Rect(32, 61, 4, 3, SkinShade);
-            Rect(36, 61, 4, 3, SkinShade);
-            Rect(40, 61, 4, 3, SkinShade);
-            Rect(44, 61, 4, 3, SkinShade);
+            Box(px, 36, 48, 4, 4, ShirtDark);
+            Box(px, 40, 48, 4, 4, ShirtDark);
+            Box(px, 32, 52, 4, 12, Shirt);
+            Box(px, 36, 52, 4, 12, Shirt);
+            Box(px, 40, 52, 4, 12, Shirt);
+            Box(px, 44, 52, 4, 12, Shirt);
+            Box(px, 32, 61, 4, 3, SkinShade);
+            Box(px, 36, 61, 4, 3, SkinShade);
+            Box(px, 40, 61, 4, 3, SkinShade);
+            Box(px, 44, 61, 4, 3, SkinShade);
 
             // left leg
-            Rect(20, 48, 4, 4, PantsDark);
-            Rect(24, 48, 4, 4, PantsDark);
-            Rect(16, 52, 4, 12, Pants);
-            Rect(20, 52, 4, 12, Pants);
-            Rect(24, 52, 4, 12, Pants);
-            Rect(28, 52, 4, 12, Pants);
-            Rect(16, 61, 4, 3, Boot);
-            Rect(20, 61, 4, 3, Boot);
-            Rect(24, 61, 4, 3, Boot);
-            Rect(28, 61, 4, 3, Boot);
+            Box(px, 20, 48, 4, 4, PantsDark);
+            Box(px, 24, 48, 4, 4, PantsDark);
+            Box(px, 16, 52, 4, 12, Pants);
+            Box(px, 20, 52, 4, 12, Pants);
+            Box(px, 24, 52, 4, 12, Pants);
+            Box(px, 28, 52, 4, 12, Pants);
+            Box(px, 16, 61, 4, 3, Boot);
+            Box(px, 20, 61, 4, 3, Boot);
+            Box(px, 24, 61, 4, 3, Boot);
+            Box(px, 28, 61, 4, 3, Boot);
 
             texture.SetPixels32(px);
             texture.Apply();

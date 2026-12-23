@@ -79,10 +79,11 @@ namespace LestingCraft.Runtime
         void BuildVitals()
         {
             float bottom = 108f;
-            healthFill = StatBar("Сердце", EmberTheme.Hex(0xd8352a), -150f, bottom + 30f, out var healthTrack);
-            hungerFill = StatBar("Сытость", EmberTheme.Hex(0xd08a12), -150f, bottom + 10f, out var hungerTrack);
-            tempFill = StatBar("Тепло", EmberTheme.Hex(0x3a7bd5), 40f, bottom + 10f, out var tempTrack);
-            staminaFill = StatBar("Силы", EmberTheme.Hex(0x5ed17a), 40f, bottom + 30f, out var staminaTrack);
+            RectTransform unusedTrack;
+            healthFill = StatBar("Сердце", EmberTheme.Hex(0xd8352a), -150f, bottom + 30f, out unusedTrack);
+            hungerFill = StatBar("Сытость", EmberTheme.Hex(0xd08a12), -150f, bottom + 10f, out unusedTrack);
+            tempFill = StatBar("Тепло", EmberTheme.Hex(0x3a7bd5), 40f, bottom + 10f, out unusedTrack);
+            staminaFill = StatBar("Силы", EmberTheme.Hex(0x5ed17a), 40f, bottom + 30f, out unusedTrack);
         }
 
         Image StatBar(string name, Color color, float x, float y, out RectTransform track)
