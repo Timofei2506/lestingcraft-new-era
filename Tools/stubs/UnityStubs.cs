@@ -573,6 +573,8 @@ namespace UnityEngine.EventSystems
         public Vector2 position { get; set; }
         public bool dragging { get; set; }
         public GameObject pointerPress { get; set; }
+        public Camera pressEventCamera { get; set; }
+        public Camera enterEventCamera { get; set; }
     }
 
     public interface IEventSystemHandler { }
