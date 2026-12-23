@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using LestingCraft.Gameplay;
 using LestingCraft.Networking;
+using LestingCraft.Presentation;
 
 namespace LestingCraft.Runtime
 {
@@ -22,7 +23,8 @@ namespace LestingCraft.Runtime
         GameObject root, contentHost, topbar;
         readonly Dictionary<string, GameObject> screens = new Dictionary<string, GameObject>();
         readonly List<NavEntry> nav = new List<NavEntry>();
-        GameObject backButton, versionLabel;
+        GameObject backButton;
+        Text versionLabel;
         string screen = "home";
 
         // single player
@@ -243,10 +245,10 @@ namespace LestingCraft.Runtime
             EmberUI.Primary(hero, "Играть", () => game.ContinueOffline(),
                             new Vector2(0, .5f), new Vector2(0, .5f), new Vector2(0, -186), new Vector2(260, -126), 22, "play");
 
-            EmberUI.Label(container, "Воксельная песочница · кооператив до 8 игроков · Windows и Android",
+            EmberUI.Label(container.transform, "Воксельная песочница · кооператив до 8 игроков · Windows и Android",
                           EmberTheme.BodyFont, 14, EmberTheme.TextMute, TextAnchor.LowerLeft,
                           new Vector2(0, 0), new Vector2(1, 0), new Vector2(66, 24), new Vector2(-420, 48));
-            EmberUI.Label(container, LocalSave.Exists ? "Сохранение найдено — «Играть» продолжит последний мир"
+            EmberUI.Label(container.transform, LocalSave.Exists ? "Сохранение найдено — «Играть» продолжит последний мир"
                                                       : "Сохранений нет — «Играть» создаст новый мир",
                           EmberTheme.BodyFont, 14, EmberTheme.TextDim, TextAnchor.LowerRight,
                           new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 24), new Vector2(-26, 48));
