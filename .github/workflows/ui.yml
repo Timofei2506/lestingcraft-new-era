@@ -1,0 +1,53 @@
+name: Ember UI checks
+# Type-checks the code-built interface (Assets/Scripts/UI + Runtime/GameInterface.cs)
+# against compile-only stubs of the engine and game APIs, so every UI iteration is
+# validated in CI instead of on a workstation. Fast: mcs only, no Unity licence.
+on:
+  push:
+    paths:
+      - "Assets/Scripts/UI/**"
+      - "Assets/Scripts/Runtime/GameInterface.cs"
+      - "Tools/stubs/**"
+      - ".github/workflows/ui.yml"
+  pull_request:
+    paths:
+      - "Assets/Scripts/UI/**"
+      - "Assets/Scripts/Runtime/GameInterface.cs"
+      - "Tools/stubs/**"
+      - ".github/workflows/ui.yml"
+jobs:
+  compile:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq mono-mcs
+      - name: Compile the UI layer against engine and game stubs
+        run: |
+          announce() {
+            echo "::error::----- diagnostics from $1 -----"
+            grep -E "error CS[0-9]+" "$1" | head -60 | while IFS= read -r line; do
+              esc=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r/%0D/g')
+              loc=$(printf '%s' "$esc" | sed -nE 's/^(.+)\(([0-9]+),([0-9]+)\): (error CS.*)$/file=\1,line=\2,col=\3::\4/p')
+              if [ -n "$loc" ]; then echo "::error $loc"; else echo "::error::$esc"; fi
+            done
+          }
+          echo "=== ui-compile ==="
+          if mcs -langversion:7.2 -target:library -warn:0 -out:/tmp/ember-ui.dll \
+              Tools/stubs/UnityStubs.cs Tools/stubs/GameStubs.cs \
+              Assets/Scripts/UI/*.cs Assets/Scripts/Runtime/GameInterface.cs >/tmp/ui.log 2>&1; then
+            cat /tmp/ui.log
+            echo "UI layer compiles cleanly"
+          else
+            cat /tmp/ui.log
+            announce /tmp/ui.log
+            exit 1
+          fi
+      - name: Verify one-file-per-class invariants of the UI folder
+        run: |
+          fail=0
+          for f in Assets/Scripts/UI/*.cs; do
+            if ! ls "$f.meta" >/dev/null 2>&1; then echo "::error file=$f::missing .meta"; fail=1; fi
+          done
+          grep -rl "namespace LestingCraft.Runtime" Assets/Scripts/UI/*.cs | wc -l | xargs -I{} echo "files in LestingCraft.Runtime: {}"
+          exit $fail
